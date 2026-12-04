@@ -50,23 +50,6 @@
 
 </details>
 
-<details>
-<summary><strong>在微信开发者工具里运行</strong></summary>
-<br/>
-
-1. 安装[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)（稳定版）。
-2. 克隆本仓库，在开发者工具里“导入” `Widget` 文件夹。`Widget/project.config.json` 里是作者的测试号 AppID，请换成你自己的 AppID 或[测试号](https://developers.weixin.qq.com/miniprogram/dev/devtools/sandbox.html)。
-3. 编译后会从开场开始。刷牙提醒需要正式 AppID 和云开发，没开通时“我的”页会显示“提醒功能还没开通”，其他功能照常。
-
-</details>
-
-<details>
-<summary><strong>微信小程序（正式版）</strong></summary>
-<br/>
-
-还没上线。上线前还要注册正式 AppID、开通云开发提醒、完成真机测试，并请执业牙医审阅健康内容。进度见[路线图](#-路线图)。
-
-</details>
 
 ## ✨ 更新内容
 
