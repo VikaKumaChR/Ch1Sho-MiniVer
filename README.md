@@ -1,12 +1,7 @@
-<p align="center">
-  <img src="docs/screens/r7/01-n0-opening.png" width="160" alt="开场：约 5.9 万年前，就有人在治牙" />
-  <img src="docs/screens/r7/09-n4r-good.png" width="160" alt="护牙习惯小测的结果：最值得先做的一件事" />
-  <img src="docs/screens/r7/12-brush-reveal.png" width="160" alt="两分钟刷牙计时，下方逐字揭示“你知道吗”" />
-  <img src="docs/screens/r7/13-home-morning.png" width="160" alt="今天：早上、午间、睡前三个刷牙时段" />
-  <img src="docs/screens/r7/25-calendar-planet.png" width="160" alt="日历和牙齿星球" />
+
 </p>
 <h1 align="center">
-  <span>齿守 ToothKeeper</span>
+  <span>齿守 Ch!Sho</span>
 </h1>
 <p align="center">
   <span>一款激励式的护牙习惯陪伴小程序：刷牙的时候，齿守在旁边陪着你，一起让牙齿用得久一点。</span>
@@ -22,7 +17,7 @@
 </h3>
 
 > [!NOTE]
-> **Phase 01 开发中**（第七轮，2026-12-05）：微信小程序尚未上线，名称暂定。齿守给的是习惯提示和口腔科普，**不是诊断**；健康相关内容还在等执业牙医审阅。
+> **Phase 01 开发中**（第七轮，2026-12-05）：微信小程序尚未上线，名称暂定。齿守给的是习惯提示和口腔科普，**非诊断**；健康相关内容还在等执业牙医审阅。
 
 <p align="center"><strong>你可能是盘子，但牙齿不是……</strong></p>
 
