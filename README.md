@@ -1,115 +1,185 @@
-# 齒守 ToothKeeper（暫名）
+<p align="center">
+  <img src="docs/screens/r7/01-n0-opening.png" width="160" alt="开场：约 5.9 万年前，就有人在治牙" />
+  <img src="docs/screens/r7/09-n4r-good.png" width="160" alt="护牙习惯小测的结果：最值得先做的一件事" />
+  <img src="docs/screens/r7/12-brush-reveal.png" width="160" alt="两分钟刷牙计时，下方逐字揭示“你知道吗”" />
+  <img src="docs/screens/r7/13-home-morning.png" width="160" alt="今天：早上、午间、睡前三个刷牙时段" />
+  <img src="docs/screens/r7/25-calendar-planet.png" width="160" alt="日历和牙齿星球" />
+</p>
+<h1 align="center">
+  <span>齿守 ToothKeeper</span>
+</h1>
+<p align="center">
+  <span>一款激励式的护牙习惯陪伴小程序：刷牙的时候，齿守在旁边陪着你，一起让牙齿用得久一点。</span>
+</p>
+<h3 align="center">
+  <a href="#-立即体验">立即体验</a>
+  <span> · </span>
+  <a href="docs/06-phase01-wechat-miniprogram-spec.md">设计文档</a>
+  <span> · </span>
+  <a href="#-更新内容">更新内容</a>
+  <span> · </span>
+  <a href="#-路线图">路线图</a>
+</h3>
 
-保持、學習牙齒健康習慣的 App。依使用者的**年齡、所在環境、作息時間與使用的工具**，估計口腔保健的「風險傾向」，給出最值得先做的 3 件事，再用刷牙教練與打卡陪他養成習慣。
+> [!NOTE]
+> **Phase 01 开发中**（第七轮，2026-12-05）：微信小程序尚未上线，名称暂定。齿守给的是习惯提示和口腔科普，**不是诊断**；健康相关内容还在等执业牙医审阅。
 
-> **狀態**：Pre-project（前期規劃）・2026-11-09
-> **注意**：原型用於概念驗證與衛教，不提供診斷；臨床內容尚待執業牙醫師審閱。
+<p align="center"><strong>你可能是盘子，但牙齿不是……</strong></p>
 
-靈感來自我們兩個人自己的牙齒：牙齒其實不太耐用，需要每天花力氣維護。人類跟蛀牙搏鬥了至少 5.9 萬年，2026 年的研究在一顆尼安德塔人臼齒上找到用石器鑽蛀洞的痕跡；現在我們有更好的工具，缺的是把正確習慣變成日常。
+人和蛀牙打交道的历史，比想象中长得多：约 5.9 万年前，就有尼安德特人用石器处理过一颗蛀牙（[Zubova 等，*PLOS One*，2026](https://doi.org/10.1371/journal.pone.0347662)）。今天我们有了更好的工具——一把牙刷，两分钟——难的是把它变成每天的习惯。
 
-## Phase 01：微信小程式（中國大陸）
+齿守的灵感来自我们两个人自己的牙齿：牙齿其实不太耐用，需要每天花力气维护。它目前面向中国大陆 16～40 岁的用户，先从微信小程序起步。
 
-規格：[docs/06-phase01-wechat-miniprogram-spec.md](docs/06-phase01-wechat-miniprogram-spec.md)；第二輪修正（三個刷牙階段、補記、「你知道吗」、MD3 稽查）：[docs/07-phase01-r2-fixes.md](docs/07-phase01-r2-fixes.md)；第三輪修正（一個資訊只呈現一次、每日主題色、波浪計時器）：[docs/08-phase01-r3-one-info-once.md](docs/08-phase01-r3-one-info-once.md)；第四輪修正（MD3 清單與勾選框、背景水波、計時器下方揭示「你知道吗」、導覽列圖示、動效、霞鶩文楷 GB）：[docs/09-phase01-r4-md3-components-motion.md](docs/09-phase01-r4-md3-components-motion.md)；第五輪（金句開場、多維度小測、開場變色、類別圖示、甜飲甜食紀錄）：[docs/10-phase01-r5-golden-line-oobe-diet.md](docs/10-phase01-r5-golden-line-oobe-diet.md)；第六輪（開場兩版、誠實的文案、首頁修正、日曆的牙齒星球）：[docs/11-phase01-r6-honest-gentle-planet.md](docs/11-phase01-r6-honest-gentle-planet.md)；第七輪（開場 A／B、問卷的「下一步」、素描的牙齒）：[docs/12-phase01-r7-opening-ab-sketch.md](docs/12-phase01-r7-opening-ab-sketch.md)。
+## 🦷 功能
 
-### 設計原則
+|   |   |   |
+| --- | --- | --- |
+| ⏱️ **两分钟刷牙计时**<br/>波浪形的进度环，到点提示换区；计时下方随着时间逐字揭示一段“你知道吗” | ☀️ **三个刷牙时段**<br/>早上、午间、睡前各一张卡片，熬夜时多一次；忘了点也可以补记 | 🍬 **甜饮和甜食**<br/>点一下记一笔，可以撤销；睡前刷完牙后再吃的，自动记在当晚 |
+| 📝 **护牙习惯小测**<br/>10 道生活化的题目（甜的、睡前、清洁、作息），找出最值得先做的一件事；不打分、不贴标签 | 🌊 **一周的水波**<br/>首页背景的水位就是这一周的进度；主题色跟着今天刷了几轮变化 | 🪐 **日历和牙齿星球**<br/>颜色暗示每天的情况，点开能看那天的记录；日历下方有一颗手绘的牙齿星球 |
+| 🃏 **卡册**<br/>一天三次都刷满，就收下当天的知识卡：牙齿知识、牙科历史、牙医在想什么、护理工具，共 17 张 | 🔔 **刷牙提醒**（待开通）<br/>微信订阅消息，点开直接进入刷牙计时，不用多点一步 | 🔒 **数据留在手机里**<br/>记录和答案只存在本机；“初始化并删除所有数据”一键清空 |
 
-- **定位（第五輪）：提供情緒價值，讓人意識到牙齒很脆弱、要讓它用得更久，不只是催人打卡。** 開場有兩個版本隨機出現（第七輪）：A 的標題是金句「你可能是盘子，但牙齿不是……」（第七輪你改的字；文字只由你改），B 是尼安德特人約 5.9 萬年前的治牙案例（出處只在卡冊 H1）。理由：開場要先建立情感連結，打卡只是手段。
-- **誠實而溫和地促進覺察（第六輪起）。** 每寫一句先問：誠實嗎？會不會讓人焦慮？會不會把該注意的事說成沒關係？該注意的事照白名單原文直說（例如刷完牙後吃東西：先漱口、睡前再刷一次），不說「没关系」；歡迎語不提掉牙、蛀牙，不下指令。
-- **用溫和的覺察取代催促。** 讓題目本身帶出覺察，題目後面不加說明；不嚇人、不羞辱、不用紅色或勾叉評價；不新增推送或催促式的提醒。評估結果是習慣提示、不是診斷，「不是诊断」整個流程只說一次；等級只用顏色和圖示表達，要說明時說原因（哪個習慣），不說等級、不給分數。理由：被評價的感覺會讓人離開，自己想到的事才會去做。
-- **健康句只來自白名單。** 介面上和健康有關的句子只能來自 `Widget/miniprogram/data/assessment.js` 的 `BASIS`（出處寫在 docs/10 §2.1）；措辭跟著原文，不放大；查不到的標【待查】，不寫進介面。理由：可信度是陪伴型產品的基礎。
-- **問卷原則（第五輪）。** 多維度（糖分的量、次數、喝的時長，睡前，刷牙，牙縫，含氟，熬夜，作息，年齡段）；用生活裡的單位（杯、次、晚），不讓人估算克數；「糖」照官方的游離糖定義，介面用日常說法；選項沒有對錯的語氣；每題最後一個選項是「不想回答」（不計分、不變色）；年齡段只調整內容順序，不貼標籤；題目、選項、評估規則集中在 `data/assessment.js`，之後的 APP 沿用。答案用 MD3 單選清單（radio）；題目出來時不預先選好（調整牙齒衛生狀況也一樣），選了答案「下一步」才出現（第七輪：不先放一顆停用的按鈕蓋住類別圖示）。
-- **開場的顏色（第五輪）。** N0～N2（還沒開始答題）一律中性灰，灰色階段的主要按鈕用 filled（第六輪：tonal 的灰底和停用按鈕太像）；之後每答完一題按「下一步」時依目前的評估過渡到黃綠（良好）、黃（值得警惕）或茶棕（有威脅），回到 tonal；用 SchemeFidelity，黃綠、茶棕和首頁同一個種子色；選「不想回答」不變色；進入 N5 回到首頁的顏色。類別圖示是 Material Symbols Rounded 填色圖示＋Cookie4Sided 底圖，逆時針 15°；第六輪照 SampleLayout01 放大（320px）、半透明（0.4，底圖上的文字對比上限）、鋪在右下角，在所有內容後面、不接收點擊；結果頁是植物三階段（幼苗 → 盆栽 → 開花），不用勾、叉、警告。
-- **開場的兩個版本（第七輪）。** `data/opening.js`：標題、正文、插圖都跟著抽到的版本（A＝牙齒圖示、B＝第一輪開場的考古線稿 `assets/hook.png`，用中性灰重畫）；第一次進開場時抽，存在開場進度裡。
-- **飲食紀錄（第五輪）。** 首頁的甜飲、甜食點一下記一筆，可以撤銷；每日重置和刷牙清單一樣（起床前兩小時）；不改主題色和水波、不提醒。睡前刷完牙後才記的，自動算進「刷完又吃了」，同一件事只記一次。第六輪：同意在開場 N2 取得一次（說明涵蓋甜飲甜食紀錄），第一次記的時候只說明一次「為什麼要記甜的」，不再問第二次；日曆點開某天有那天的記錄和一句建議（和小測同一套規則，只說一件事；沒記錄不評）。
-- **使用者已經同意過、已經知道的事，不再問第二次（第六輪）。** 每加一個元素之前，除了問「這個資訊是不是已經在別處出現過」，也問「使用者是不是已經同意過、已經知道了」。
-- **先修根因，再修畫面（第六輪）。** 例如指示條反覆重播，是 `utils/ui.js` 每次刷新都換 `bump`；改成只在切頁時換。
-- **首頁的複選框不能提前確認（第六輪）。** 還沒到時段的停用；睡前那張例外：睡前時段開始前 3 小時內（15:00 起），要提早睡的人點它直接去計時，刷滿兩分鐘算睡前刷牙。
-- **日曆下方的牙齒星球（第七輪改成素描）。** 星球（大牙齒）＋環＋一顆衛星。星球輪廓分三筆、交接處畫過頭，疊一層更淡的第二遍；顫動是預先畫好 3 張、每秒 12 張輪流換，起伏只在小尺度（約 0.6px）；星球和環一起浮動 3px、不縮放；衛星沿著環繞，繞到後面時連續地遠一點、淡一點（整條輪廓一起扭動、再加縮放，就是第六輪的果凍感）。主循環 8 秒、ease-in-out＋微過衝；頁面看不到就停，減少動態時只畫靜止畫面（`utils/planet.js`、`components/tooth-planet`）。
-- **新的敏感資料要取得同意、只存本機，並且在「初始化并删除所有数据」的範圍內。** 依《个人信息保护法》第二十八、二十九、三十一條；同意在開場 N2 一次取得（第六輪），未滿 14 歲在開場擋下。
-- **一個資訊只呈現一次。** 同一個資訊只放在一個地方，同一件事只用一種方式強調。理由：強調一多，每個強調都變弱，真正重要的東西會被淹沒。每加一個元素之前，先問這個資訊是不是已經在別處出現過；出現過就不加。
-  - 每日進度只在首頁的刷牙卡片；一週進度只在背景的水波（個資頁不放水波：「我的」、開場問卷、調整牙齒衛生狀況）。
-  - 「你知道吗」只在計時器下方隨計時逐字揭示：前幾輪已解鎖的段落直接顯示，這一輪的接在後面浮現；提前結束時已浮現的字留著但不算解鎖；三輪完成才完整解鎖並收進卡冊；首頁不顯示解鎖進度。每天的卡從還沒收進卡冊的卡裡隨機抽（同一天固定；第六輪起 H1 也在裡面）。
-  - 導覽列的指示條只在切到那一頁時展開一次，頁面刷新不重播。
-  - 主題色和日曆顏色只當暗示，不放圖例、不加說明，也不再加圓點之類的第二種標記。
-  - 引用來源只放在卡冊（出處資料保留在 `data/sources.js`，其他頁面不顯示）；文案內文也不點名機構或期刊。
-  - 收集數量只在「我的」的卡冊入口；卡冊分頁不再放數量。
-  - 計時結束只留計時器上的勾，不再加完成提示；獎勵不用彈窗。
-- **照 MD3 走。** 元件、版面、圖示、動效都以 MD3／M3 Expressive 的官方規範為準；意見和 MD3 衝突時照 MD3，並寫明理由。理由：同一套規範讓每個畫面的行為一致、可預期。規範要讀官方來源，不憑記憶。
-  - 勾選框用 MD3 Checkbox（不用圖示假裝）；首頁每個刷牙階段一張卡片（MD3 卡片可以放勾選框和按鈕），「开始刷」只在現在這個時段那張卡上；已勾選的不能取消。
-  - 按鈕用 M3 Expressive 中號（56dp、左右 24dp）：流程裡的「下一步」用 tonal，完成一個決定用 filled，替代選項用 text；按鈕區避開微信膠囊和底部安全區。單選用 radio 清單。
-  - 導覽列圖示全部是 Material Symbols；牙齒的填色表示今天的進度，選中改用 semibold＋指示條。
-  - 動效照 MD3 的轉場模式與 M3 Expressive 彈簧的 Web 曲線；系統開了減少動態時只留淡入淡出。
-- 以下舊規則已作廢：「每則健康資訊都附出處」（改成只放卡冊）、「每個節點都能略過」（第二輪取消）、「主題看最近 7 天平均」（改成今天完成幾輪）、「每週進度在首頁頂部的水波」（第四輪改成背景水波）、「解鎖的段落先出現在導覽列上方的獎勵條」（第四輪取消）、「每頁鋪水滴紋理底圖」（第四輪降為備案，備案是線條圖案）、「導覽列的牙齒是點陣圖示的例外」（第四輪改成 Material Symbols）、「初始化＝重走開場、保留紀錄」（第四輪：初始化就是刪除所有資料；只改小測答案用「调整牙齿卫生状况」）、「畫面最主要的操作用延伸型 FAB」「每日進度在分段清單」（第五輪改回卡片）、「開場大標題是『约 5.9 万年前』」（第五輪：金句）、「問卷選項用 chip、偏向刷牙次數」（第五輪：多維度單選清單）、「每日卡照固定順序輪換」「提前結束時浮現一半的段落收起來」「計時器下方只顯示這一輪的段落」（第五輪）、「日曆從週日開始」（第五輪：週一，和水波的一週一致）、「第一次記甜飲甜食前單獨同意」（第六輪：開場 N2 一次同意＋第一次記時說明為什麼）、「類別圖示 88px 放在按鈕上方」（第六輪：放大、半透明、鋪在右下角）、「灰色階段也用 tonal」（第六輪：filled）、「H1 在開始那天直接收進卡冊」（第六輪：隨機抽）、「良好的結果圖示是樹（nature）」（第六輪：開花的植物）、「睡前吃東西的面板以『没关系』開頭」（第六輪：照白名單直說）、「金句『你可能是盘子，但你牙齿不是啊』」（第七輪你改字）、「開場 B 版是『好吃的东西』配一碗麵」（第七輪：尼安德特人案例配沙漏）、「牙齒星球有三顆衛星、隨呼吸縮放、線條用連續雜訊扭動」（第七輪：一顆衛星、素描線條）、「開場插圖是 Cookie4＋圖示」（第七輪：B 版用第一輪的線稿）、「問卷先放停用的『下一步』、調整時預先選好舊答案」（第七輪）。 小程式專案在 [Widget/](Widget/)：程式在 `Widget/miniprogram/`，提醒用的雲函數在 `Widget/cloudfunctions/`。下面的指令都在 `Widget` 資料夾裡執行。
+## 📦 立即体验
 
-- **在開發者工具打開**：匯入 `Widget` 資料夾（`project.config.json` 目前是測試號 AppID）。
-- **單元測試**（114 項）：
+小程序还没上线，最快的方式是浏览器预览版。
 
-  ```bash
-  cd Widget
-  npm install
-  npm test
-  ```
+<details open>
+<summary><strong>在浏览器里打开预览版（最快）</strong></summary>
+<br/>
 
-- **在開發者工具裡自動跑一遍並截圖**（需要先登入，並在「设置 → 安全设置」開啟服務端口）：
+1. 打开 [`WebPreview/dist/齿守预览.html`](WebPreview/dist/%E9%BD%BF%E5%AE%88%E9%A2%84%E8%A7%88.html)，点右上角的下载按钮（Download raw file）。
+2. 用电脑或手机的浏览器（Chrome、Edge、Safari）打开下载的文件。不用联网，也不用安装任何东西。
 
-  ```bash
-  npm run e2e
-  ```
+预览版直接运行小程序的源代码，流程、文案、配色和动画都和微信开发者工具里一致。旁边的展示面板可以从开场重新开始、指定开场 A／B、载入示范数据、模拟一天里的不同时间、让刷牙计时快进 30 秒。
 
-  只跑部分流程：`npm run e2e -- main,home`（main 開場、home 首頁、week 一週、tabs 卡冊與調整、extras 刪除）。截圖和結果在根目錄的 `docs/screens/r7/`（各輪的在 `docs/screens/` 底下）。
-- **給別人看（瀏覽器預覽版）**：[WebPreview/](WebPreview/) 在瀏覽器的手機框裡直接跑小程式原始碼，附展示面板（重新開始、示範資料、模擬時間、刷牙快轉）。傳 `WebPreview/dist/齿守预览.html` 一個檔案給對方就能打開；小程式改了之後在 `WebPreview` 執行 `node build.js` 同步。細節與限制（提醒不能用等）見 [WebPreview/README.md](WebPreview/README.md)。
-- **開通提醒**：照 [Widget/cloudfunctions/README.md](Widget/cloudfunctions/README.md) 的步驟（需要正式 AppID）。
-- **改主題種子色**：改 `Widget/tools/gen-themes.mjs` 後執行 `npm run gen:themes` 和 `npm run gen:icons`。
-- **改了畫面文字**：執行 `npm run gen:fonts`，重做霞鶩文楷 GB 子集（`npm test` 會檢查有沒有漏字）。
-- **改問卷題目、選項、評估規則或白名單**：只改 `Widget/miniprogram/data/assessment.js`，再跑 `npm run gen:fonts` 和 `npm test`。
-- **換底圖**：在 pokapoka.love 匯出 PNG，放到 `Widget/tools/backgrounds/pattern-480x480.png`，再執行 `npm run gen:backdrop`。
-- **加圖示**：在 `Widget/tools/gen-symbols.py` 加 Material Symbols 名稱，SVG 放進 `Widget/tools/symbols/`，再執行 `npm run gen:symbols`。
+刷牙提醒和云开发在浏览器里不能用；数据只存在这个浏览器里。详见 [WebPreview/README.md](WebPreview/README.md)。
 
-## 試用原型（台灣版概念驗證）
+</details>
 
-- **線上（私人連結，手機可開）**：<https://claude.ai/artifact/JMXwYZfBn1WotZgsJka7z5>
-  要讓另一半也能開，請從頁面的「分享」選單分享給對方。
-- **本機**：
+<details>
+<summary><strong>在微信开发者工具里运行</strong></summary>
+<br/>
 
-  ```bash
-  python -m http.server 8765 --directory prototype
-  ```
+1. 安装[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)（稳定版）。
+2. 克隆本仓库，在开发者工具里“导入” `Widget` 文件夹。`Widget/project.config.json` 里是作者的测试号 AppID，请换成你自己的 AppID 或[测试号](https://developers.weixin.qq.com/miniprogram/dev/devtools/sandbox.html)。
+3. 编译后会从开场开始。刷牙提醒需要正式 AppID 和云开发，没开通时“我的”页会显示“提醒功能还没开通”，其他功能照常。
 
-  再打開 <http://localhost:8765>。
+</details>
 
-- **測試**（14 項，含 6 個人物情境與 2000 組隨機答案的安全檢查）：
+<details>
+<summary><strong>微信小程序（正式版）</strong></summary>
+<br/>
 
-  ```bash
-  node --test prototype/engine.test.js
-  ```
+还没上线。上线前还要注册正式 AppID、开通云开发提醒、完成真机测试，并请执业牙医审阅健康内容。进度见[路线图](#-路线图)。
 
-原型有四個畫面：**計畫**（範例或你自己的）、**評估**（6 步、約 3 分鐘）、**刷牙教練**（牙弓圖分區計時 2 分鐘）、**紀錄**（睡前刷牙連續天數、14 天完成度、換牙刷與回診日期）。資料只存在你的瀏覽器。
+</details>
 
-## 資料夾內容
+## ✨ 更新内容
 
-| 路徑 | 內容 | 給誰 |
-|---|---|---|
-| [docs/01-product-brief.md](docs/01-product-brief.md) | 產品企劃：定位、目標使用者、功能分期、習慣設計、指標、路線圖、待決策事項 | 你與合作夥伴 |
-| [docs/02-clinical-guidelines.md](docs/02-clinical-guidelines.md) | 臨床內容指引：依年齡、環境、時間、工具的具體建議；特殊狀況；警訊分流；牙醫審閱清單 | 牙醫師審閱 |
-| [docs/03-engine-and-architecture.md](docs/03-engine-and-architecture.md) | 評估引擎（計分表、規則、安全不變條件）與正式版技術架構 | 開發 |
-| [docs/04-risk-register.md](docs/04-risk-register.md) | 風險登錄表：使用者口腔健康風險、產品安全、法規與隱私、技術、商業 | 全部 |
-| [docs/05-references.md](docs/05-references.md) | 參考文獻與台灣官方資料（2026-11 查證） | 全部 |
-| [prototype/](prototype/) | `index.html` 介面、`engine.js` 規則引擎、`engine.test.js` 測試 | 全部 |
-| [Widget/](Widget/) | 微信小程式（Phase 01）：`miniprogram/` 程式、`cloudfunctions/` 提醒、`tests/` 測試、`tools/` 生成與自動化工具 | 開發 |
-| [WebPreview/](WebPreview/) | 小程式的瀏覽器預覽版（展示 pre-work 用）：`dist/齿守预览.html` 單一檔案可直接傳給別人 | 全部 |
+**Phase 01 第七轮（2026-12-05）**：[docs/12](docs/12-phase01-r7-opening-ab-sketch.md)
 
-## 已經定下的設計決定
+- 开场有两个版本随机出现：A 是金句“你可能是盘子，但牙齿不是……”，B 是尼安德特人约 5.9 万年前治牙的考古案例，配第一轮的线稿插图。
+- 护牙习惯小测不再预先选好答案，选了答案“下一步”才出现。
+- 日历下方的牙齿星球改成手绘素描的线条，只留一颗卫星。
+- 睡前刷完牙后再记甜的，提示改成“记下了。吃完先漱口，睡前再刷一次牙”。
 
-1. **風險傾向＋習慣教練，不是診斷**：降低錯誤安心與醫療器材法規風險。
-2. **警訊分流永遠最先**：臉腫發燒、牙齒撞掉、口腔破皮超過 2 週等。
-3. **一次只改 3 件事**：前三優先涵蓋不同面向。
-4. **每條建議可追溯**：規則 ID、依據、證據強度，文件與程式由測試互相檢查。
-5. **資料預設只在裝置**。
-6. **台灣在地化**：健保洗牙、兒童塗氟（2026 年 9 月起放寬至入國小前）、窩溝封填、口腔黏膜檢查、戒菸專線。
+<details>
+<summary><strong>往期更新</strong></summary>
+<br/>
 
-## 下一步（第 0 階段）
+| 轮次 | 日期 | 重点 | 文档 |
+| --- | --- | --- | --- |
+| 第六轮 | 2026-12-04 | 开场两版、诚实而温和的文案、首页修正、日历的牙齿星球 | [docs/11](docs/11-phase01-r6-honest-gentle-planet.md) |
+| 第五轮 | 2026-12-04 | 金句开场、多维度小测、开场变色、类别图标、甜饮甜食记录 | [docs/10](docs/10-phase01-r5-golden-line-oobe-diet.md) |
+| 第四轮 | 2026-12-03 | MD3 复选框与清单、背景水波、计时器下方揭示“你知道吗”、导航栏图标、动效、霞鹜文楷 GB | [docs/09](docs/09-phase01-r4-md3-components-motion.md) |
+| 第三轮 | 2026-12-03 | 一个信息只呈现一次、每日主题色、波浪计时器 | [docs/08](docs/08-phase01-r3-one-info-once.md) |
+| 第二轮 | 2026-12-03 | 三个刷牙时段、补记、“你知道吗”、MD3 自查 | [docs/07](docs/07-phase01-r2-fixes.md) |
+| 第一轮 | 2026-12-02 | 规格与第一版：开场、刷牙计时、每日打卡、日历、卡册、提醒云函数 | [docs/06](docs/06-phase01-wechat-miniprogram-spec.md) |
 
-- [ ] 找 1–2 位牙醫師或牙體衛生師，完成 `docs/02` 的審閱清單
-- [ ] 我們兩人先用原型 2 週（含牙菌斑顯示劑前後對照、刷牙流血紀錄）
-- [ ] 訪談 8–12 位目標使用者
-- [ ] 決定目標市場、平台（建議 React Native＋Expo）與產品名
+</details>
+
+## 🧭 路线图
+
+**Phase 01：微信小程序（进行中）**
+
+- [x] 开场与护牙习惯小测、两分钟刷牙计时、三个刷牙时段、甜饮甜食记录、日历、卡册
+- [x] 浏览器预览版（展示用）
+- [ ] 正式 AppID 与云开发，开通刷牙提醒（云函数已写好，还没部署）
+- [ ] 真机测试
+- [ ] 请执业牙医审阅健康相关内容
+- [ ] 第一批用户试用与反馈
+
+**之后（展望，尚未排期）**
+
+- 饮食习惯与作息时段的分析
+- 根据自己的记录给出建议，陪你坚持下去
+- 独立 App，沿用同一套小测题目与评估规则（`Widget/miniprogram/data/assessment.js`）
+
+## 💡 设计理念
+
+- **提供情绪价值，而不只是催人打卡**：让人意识到牙齿很脆弱，想让它用得久一点。
+- **诚实而温和**：不吓人、不羞辱、不打分；需要注意的事照原文平和地直说，不用“没关系”带过。
+- **健康内容有出处**：界面上和健康有关的句子只来自白名单（国家卫生健康委 2026 年全国爱牙日核心信息等），措辞不比原文更强；出处统一放在卡册。
+- **一个信息只呈现一次**：同一件事只放在一个地方，只用一种方式强调。
+- **遵循 Material Design 3**：组件、版面、图标、动效都以 MD3／M3 Expressive 的官方规范为准。
+- **数据先留在手机里**：新的敏感数据先征得同意、只存本机，并且能一键删除。
+
+每一条规则的来龙去脉都记在每一轮的文档里（[docs/06](docs/06-phase01-wechat-miniprogram-spec.md)～[docs/12](docs/12-phase01-r7-opening-ab-sketch.md)）。
+
+## 🧑‍💻 开发
+
+| 路径 | 内容 |
+| --- | --- |
+| [Widget/](Widget/) | 微信小程序（Phase 01）：`miniprogram/` 源代码、`cloudfunctions/` 提醒云函数、`tests/` 单元测试、`tools/` 生成与自动化脚本 |
+| [WebPreview/](WebPreview/) | 浏览器预览版：在手机框里运行小程序源代码；`dist/齿守预览.html` 是可以直接分享的单文件版 |
+| [docs/](docs/) | 规格和每一轮的修改记录（06～12）、自动化截图（`screens/`）；01～05 是早期的概念验证资料（当时以台湾为预设市场，Phase 01 起以 06 为准） |
+| [prototype/](prototype/) | 早期的网页原型（台湾版概念验证）：界面、规则引擎和测试 |
+
+<details>
+<summary><strong>常用命令</strong></summary>
+<br/>
+
+以下命令在 `Widget` 文件夹里运行（需要 Node.js；生成脚本需要 Python 3、Pillow 和 fontTools）：
+
+```bash
+npm install
+npm test        # 单元测试（114 项）
+npm run e2e     # 在微信开发者工具里自动走一遍并截图
+```
+
+`npm run e2e` 需要先登录开发者工具，并在“设置 → 安全设置”里开启服务端口。只跑部分流程：`npm run e2e -- main,home`（main 开场、home 首页、week 一周、tabs 卡册与调整、extras 删除）；截图和结果在 `docs/screens/r7/`。
+
+| 想做的事 | 做法 |
+| --- | --- |
+| 更新浏览器预览版 | 小程序改了之后，在 `WebPreview` 里运行 `node build.js` |
+| 开通刷牙提醒 | 照 [Widget/cloudfunctions/README.md](Widget/cloudfunctions/README.md) 的步骤（需要正式 AppID） |
+| 改小测题目、选项、评估规则或白名单 | 只改 `Widget/miniprogram/data/assessment.js`，再运行 `npm run gen:fonts` 和 `npm test` |
+| 改了界面文字 | 运行 `npm run gen:fonts` 重做霞鹜文楷 GB 子集（`npm test` 会检查有没有漏字）。字体原文件不在仓库里：从 [LxgwWenkaiGB v1.530](https://github.com/lxgw/LxgwWenkaiGB/releases/tag/v1.530) 下载 Regular、Medium，放到 `Widget/fonts/src/` |
+| 改主题种子色 | 改 `Widget/tools/gen-themes.mjs`，再运行 `npm run gen:themes` 和 `npm run gen:icons` |
+| 加图标 | 在 `Widget/tools/gen-symbols.py` 加 Material Symbols 名称，SVG 放进 `Widget/tools/symbols/`，再运行 `npm run gen:symbols` |
+| 换底图 | 在 pokapoka.love 导出 PNG，放到 `Widget/tools/backgrounds/pattern-480x480.png`，再运行 `npm run gen:backdrop` |
+| 运行早期原型 | `python -m http.server 8765 --directory prototype`，打开 <http://localhost:8765>；测试：`node --test prototype/engine.test.js` |
+
+</details>
+
+## ❤️ 参与
+
+齿守还在很早的阶段，欢迎各种形式的参与：
+
+- **试用和反馈**：打开预览版走一遍，在 [Issues](https://github.com/VikaKumaChR/Ch1Sho-MiniVer/issues) 里告诉我们哪里看不懂、哪里用着不舒服。
+- **口腔专业人士**：如果你是牙医或口腔卫生士，欢迎帮忙审阅健康相关内容：白名单在 `Widget/miniprogram/data/assessment.js` 的 `BASIS`，出处在 [`data/sources.js`](Widget/miniprogram/data/sources.js)。
+- **问题和建议**：Bug、文案、无障碍方面的问题都可以提 Issue。想改代码的话，请先开 Issue 说说想做什么，我们一起商量方向。
+
+## 🔒 隐私声明
+
+- 刷牙记录、小测答案、甜饮甜食记录只存在手机本机，不上传。
+- 开通刷牙提醒后，云端只保存发送提醒需要的字段：用户标识（openid）、提醒时间、剩余可发送次数、上次发送日期和更新时间。
+- 开场时一次征得同意（依据《个人信息保护法》）；未满 14 岁的用户在开场时停下。
+- “我的”页的“初始化并删除所有数据”会先删除云端的提醒，再清空本机的全部数据。
+
+## 🙏 致谢
+
+- 字体：[霞鹜文楷 GB](https://github.com/lxgw/LxgwWenkaiGB)（SIL Open Font License 1.1）
+- 图标：[Material Symbols](https://github.com/google/material-design-icons)（Apache License 2.0）
+- 配色：[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)（Apache License 2.0）
+- 手绘线条：[perfect-freehand](https://github.com/steveruizok/perfect-freehand)（MIT）
+- 健康内容的出处：见 [`Widget/miniprogram/data/sources.js`](Widget/miniprogram/data/sources.js)
