@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "4 周回顾",
+  "usingComponents": {
+    "top-app-bar": "/components/top-app-bar/index",
+    "water-bg": "/components/water-bg/index"
+  }
+}

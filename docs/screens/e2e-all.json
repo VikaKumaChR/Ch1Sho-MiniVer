@@ -1,0 +1,136 @@
+{
+  "at": "2026-12-02T18:05:46.364Z",
+  "log": [
+    {
+      "name": "N0 Hook 开场",
+      "ok": true,
+      "note": "N0"
+    },
+    {
+      "name": "N1 知识确认",
+      "ok": true,
+      "note": "N1"
+    },
+    {
+      "name": "N1K 三个要点",
+      "ok": true,
+      "note": "N1K"
+    },
+    {
+      "name": "N2 用途与同意",
+      "ok": true,
+      "note": "N3"
+    },
+    {
+      "name": "N3 饮食 3 题",
+      "ok": true,
+      "note": "N4"
+    },
+    {
+      "name": "N4 作息 6 题",
+      "ok": true,
+      "note": "N4R"
+    },
+    {
+      "name": "N4R 习惯风险结果",
+      "ok": true,
+      "note": "等级 中等；小步骤：晚上刷完牙，就让嘴巴“下…"
+    },
+    {
+      "name": "N5 核心价值",
+      "ok": true,
+      "note": "N5"
+    },
+    {
+      "name": "N6／N7 时间判断",
+      "ok": true,
+      "note": "N6"
+    },
+    {
+      "name": "N8 计时：准备",
+      "ok": true,
+      "note": "pages/brush/brush"
+    },
+    {
+      "name": "N8 计时：进行中",
+      "ok": true,
+      "note": "1:56 右上"
+    },
+    {
+      "name": "N8 计时：完成（模拟满 120 秒）",
+      "ok": true,
+      "note": "ok=true 阶段=睡前刷牙"
+    },
+    {
+      "name": "N9 要我作为你的齿守吗",
+      "ok": true,
+      "note": "pages/oobe/oobe N9"
+    },
+    {
+      "name": "首页：第一次打卡后",
+      "ok": true,
+      "note": "pages/home/home 完成 1/4"
+    },
+    {
+      "name": "首页：睡前确认",
+      "ok": true,
+      "note": "完成 2/4，主题 温暖绿"
+    },
+    {
+      "name": "N7 设定提醒（直接打开）",
+      "ok": true,
+      "note": "N7"
+    },
+    {
+      "name": "从提醒进入计时：3 秒倒数",
+      "ok": true,
+      "note": "running"
+    },
+    {
+      "name": "日历：月历与当天详情",
+      "ok": true,
+      "note": "新芽黄绿 2/4"
+    },
+    {
+      "name": "卡册：四类与卡片详情",
+      "ok": true,
+      "note": "已收集 0/17；打开：约 5.9 万年前，有人处理过一颗蛀牙"
+    },
+    {
+      "name": "我的",
+      "ok": true,
+      "note": "提醒功能还没开通：需要正式 AppID 和云开发环境。"
+    },
+    {
+      "name": "4 周回顾",
+      "ok": true,
+      "note": "第 1 天；第 1 周 0 晚"
+    },
+    {
+      "name": "出处",
+      "ok": true,
+      "note": "13 条"
+    },
+    {
+      "name": "护牙小测（从我的进入）",
+      "ok": true,
+      "note": "N2"
+    },
+    {
+      "name": "熬夜：第 4 阶段出现并完成",
+      "ok": true,
+      "note": "熬夜后护理；今天 3/4，主题 温暖绿"
+    },
+    {
+      "name": "提前结束：不算进打卡",
+      "ok": true,
+      "note": "ok=false，2 秒"
+    },
+    {
+      "name": "删除全部数据",
+      "ok": true,
+      "note": "pages/oobe/oobe N0；剩下的 key：tk.v1.theme、tk.v1.oobe（引导重新开始时新建的）"
+    }
+  ],
+  "problems": []
+}

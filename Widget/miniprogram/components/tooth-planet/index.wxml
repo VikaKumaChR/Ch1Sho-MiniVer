@@ -1,0 +1,6 @@
+<!-- 日历下方的牙齿动画（第七轮起只画一颗牙齿的素描）：装饰，读屏不读 -->
+<view class="planet" style="height: {{height}}px" aria-hidden="true">
+  <canvas type="2d" id="planet" class="planet-canvas" style="height: {{height}}px"></canvas>
+  <!-- 减少动态效果的探针：系统开了「减少动态」时，animation-name 会变成 tk-motion-reduce，动画就只画一张静止的 -->
+  <view class="rm-probe"></view>
+</view>

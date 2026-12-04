@@ -1,0 +1,98 @@
+.top-progress { margin: 0 0 8px; }
+/* 一个画面一个节点：内容在上、按钮贴底（扣掉自订顶部栏） */
+.screen { display: flex; flex-direction: column; min-height: calc(100vh - 140px); }
+/* 底部按钮：贴底、扣掉 iPhone 底部安全区；顶部有自订顶部栏，内容不会碰到右上角的微信胶囊（docs/10） */
+.tk-root.oobe { padding-bottom: 0; }
+.actions { margin-top: auto; padding-top: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.point { display: flex; align-items: flex-start; margin-bottom: 12px; }
+.point-no { width: 28px; flex: none; font-size: 22px; line-height: 24px; font-weight: 500; }
+.bullet { position: relative; padding-left: 16px; margin: 4px 0; }
+.bullet::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--md-sys-color-primary);
+}
+.age { margin-left: -11px; }
+/* 时间栏位：MD3 filled text field（surface-container-highest、上方圆角 4、底线 on-surface-variant、高 56） */
+.field {
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 16px;
+  margin-bottom: 12px;
+  border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-extra-small) 0 0;
+  background: var(--md-sys-color-surface-container-highest);
+  border-bottom: 1px solid var(--md-sys-color-on-surface-variant);
+}
+.field-off { opacity: 0.38; }
+.tip-card { margin-bottom: 8px; }
+.value { align-items: flex-start; margin-bottom: 14px; }
+.value-no {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 12px;
+  border-radius: 14px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 步骤转场（第四轮 docs/09）：MD3 Forward and backward（Android：一边滑一边淡）。
+   出去：150ms（short3）emphasized-accelerate 往左 30px 淡出；进来：300ms（medium2）emphasized-decelerate 从右 30px 滑入淡入。
+   时长与位移是建议值（转场仍用旧的 easing＋duration 系统：m3.material.io/styles/motion/easing-and-duration/tokens-specs） */
+.step-in-0 { animation: step-in-a var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) both; }
+.step-in-1 { animation: step-in-b var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) both; }
+.screen.step-out { animation: step-out var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-emphasized-accelerate) both; }
+@keyframes step-in-a { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+@keyframes step-in-b { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+@keyframes step-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-30px); } }
+@media (prefers-reduced-motion: reduce) {
+  .step-in-0, .step-in-1 { animation: tk-fade-a var(--md-sys-motion-duration-short3) linear both; }
+  .screen.step-out { animation: none; opacity: 0; }
+}
+
+/* 开场插图（第五轮）：和类别图示同一套——4-sided cookie（M3 Expressive MaterialShapes.Cookie4Sided）＋Material Symbols，向左倾斜 15° */
+.hero { position: relative; width: 168px; height: 168px; margin: 24px 0 0 8px; transform: rotate(-15deg); }
+.hero-shape, .cat-shape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--md-sys-color-primary-container);
+  -webkit-mask-size: 100% 100%;
+  transition: background-color var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized);
+}
+.hero-icon, .cat-icon { position: absolute; left: 50%; top: 50%; color: var(--md-sys-color-on-primary-container); transition: color var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized); }
+.hero-icon { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
+/* 开场 B 版的线稿（第一轮的插图，600×360）：和 A 版的插图一样高，靠左 */
+.hook-art { display: block; width: 280px; height: 168px; margin: 24px 0 0 -16px; }
+/* 右下角的类别图示（第六轮，照 SampleLayout01）：放大、半透明，铺在右下角当底图、超出屏幕边缘；
+   向左（逆时针）倾斜 15°、底图是 4-sided cookie（Sample00.jpg）。在所有内容后面（.screen 在上一层）、不接收点击。
+   透明度 0.4：底图上的正文对比仍 ≥ 4.5:1（docs/11 计算） */
+.cat { position: fixed; right: -76px; bottom: -48px; width: 320px; height: 320px; z-index: 0; opacity: 0.4; transform: rotate(-15deg); pointer-events: none; }
+.cat-icon { left: 45%; top: 40%; width: 120px; height: 120px; margin: -60px 0 0 -60px; } /* 往左上偏一点：露在按钮上方，不被按钮盖住 */
+.cat-k0 { animation: cat-in-a var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) both; }
+.cat-k1 { animation: cat-in-b var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate) both; }
+@keyframes cat-in-a { from { opacity: 0; } to { opacity: 0.4; } }
+@keyframes cat-in-b { from { opacity: 0; } to { opacity: 0.4; } }
+.screen { position: relative; z-index: 1; }
+/* 第七轮：「下一步」在选了答案后才出现——MD3 的进场：淡入＋往上一点（medium1、emphasized-decelerate） */
+.next-in { animation: next-in var(--md-sys-motion-duration-medium1) var(--md-sys-motion-easing-emphasized-decelerate) both; }
+@keyframes next-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* 颜色跟着评估过渡（long2＋emphasized，答完一题才变一次，不会随手点选来回跳） */
+.oobe .progress-bar, .oobe .btn, .oobe .seg-item, .oobe .card { transition: background-color var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized), color var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized), border-radius 350ms var(--tk-spring-fast-spatial); }
+@media (prefers-reduced-motion: reduce) {
+  .cat-k0, .cat-k1 { animation: none; }
+  .next-in { animation: tk-fade-a var(--md-sys-motion-duration-short3) linear both; }
+}
+.title-line { display: block; } /* 开场标题每一行单独一行（在逗号后换行） */

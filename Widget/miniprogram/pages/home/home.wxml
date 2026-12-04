@@ -1,0 +1,98 @@
+<view class="tk-root has-nav has-water {{themeClass}}">
+  <!-- 一周的进度只在背景的水波（这一页的水面会动） -->
+  <water-bg level="{{weekLevel}}" full="{{weekFull}}" animated="{{true}}" />
+
+  <view class="tk-layer tk-in-{{enterKey}}">
+    <top-app-bar title="{{dateText}}" />
+    <view class="gap-16"></view>
+
+    <!-- 旧版略过引导的人：随时可以补设置 -->
+    <view wx:if="{{oobeSkipped}}" class="card card-filled row-between notice">
+      <text class="t-body-large grow">1 分钟完成设置</text>
+      <button class="btn btn-filled" hover-class="pressed" bindtap="onResumeSetup">去设置</button>
+    </view>
+
+    <!-- 还没完成第一次计时刷牙 -->
+    <view wx:if="{{waitFirst}}" class="card card-primary row-between notice">
+      <view class="grow">
+        <view class="t-title-medium">第一次刷牙</view>
+        <view class="t-body-medium">{{firstText}}</view>
+      </view>
+      <button class="btn btn-filled" hover-class="pressed" bindtap="onFirstBrush">现在刷</button>
+    </view>
+
+    <!-- 提醒次数用完 -->
+    <view wx:if="{{showRenew}}" class="card card-filled row-between notice">
+      <text class="t-body-medium grow">{{renewText}}</text>
+      <button class="btn btn-tonal" hover-class="pressed" bindtap="onRenew">开</button>
+    </view>
+
+    <!-- 每日进度只在这几张卡（第五轮 Q2 B：MD3 卡片可以同时放复选框和按钮）：左边复选框，右边「开始刷」 -->
+    <view wx:for="{{items}}" wx:key="id" class="card card-outlined stage">
+      <view class="stage-check" hover-class="{{item.act ? 'icon-btn-pressed' : 'none'}}" data-id="{{item.id}}" data-act="{{item.act}}" bindtap="onItem"
+        aria-role="checkbox" aria-checked="{{item.aria}}" aria-disabled="{{item.disabled}}" aria-label="{{item.title}}">
+        <view class="md-cb {{item.state === 'on' ? 'md-cb-on' : ''}} {{item.state === 'mixed' ? 'md-cb-mixed' : ''}} {{item.anim ? 'md-cb-anim' : ''}} {{item.disabled ? 'md-cb-off' : ''}}">
+          <view class="md-cb-outline"></view>
+          <view class="md-cb-bg"></view>
+          <view class="md-cb-icon"><view class="md-cb-mark md-cb-short"></view><view class="md-cb-mark md-cb-long"></view></view>
+        </view>
+      </view>
+      <view class="grow">
+        <view class="t-body-large">{{item.title}}</view>
+        <view class="t-body-medium c-variant">{{item.sub}}</view>
+      </view>
+      <button wx:if="{{item.start}}" class="btn btn-filled stage-start" hover-class="pressed" bindtap="onStart">开始刷</button>
+    </view>
+
+    <!-- 饮食（第五轮）：甜饮、甜食各点一下就记一笔；中性的计数，不用颜色或勾叉表示好坏 -->
+    <view class="card card-outlined diet">
+      <view class="t-title-medium">甜饮和甜食</view>
+      <view class="t-body-medium c-variant">{{sugarText}}</view>
+      <view class="row diet-actions">
+        <button class="btn btn-tonal with-icon" hover-class="pressed" data-t="drink" bindtap="onLog"><view class="ms ms-local_cafe"></view><text class="lbl">记一杯甜饮</text></button>
+        <button class="btn btn-tonal with-icon" hover-class="pressed" data-t="sweet" bindtap="onLog"><view class="ms ms-cake"></view><text class="lbl">记一次甜食</text></button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 睡前刷完后：只喝白开水？→ 今晚会熬夜吗？ -->
+  <bedtime-sheet id="bedtime" show="{{showBedtime}}" step="{{bedStep}}" bind:water="onWater" bind:late="onLate" bind:close="closeBedtime" />
+
+  <!-- 补记（确定按钮倒数 5 秒） -->
+  <backfill-sheet id="backfill" show="{{showBackfill}}" label="{{backfillLabel}}" bind:confirm="onBackfillConfirm" bind:cancel="closeBackfill" />
+
+  <!-- 早上补问昨晚 -->
+  <block wx:if="{{showRecall}}">
+    <view class="scrim"></view>
+    <view class="sheet">
+      <view class="sheet-handle"></view>
+      <view class="t-title-large">先记一下昨晚</view>
+      <view class="gap-8"></view>
+      <view class="t-body-large">昨晚刷完最后一次牙后，只喝了白开水吗？</view>
+      <view class="gap-16"></view>
+      <button class="btn btn-filled block" hover-class="pressed" data-v="water_only" bindtap="onRecall">是，只喝了白开水</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" data-v="other" bindtap="onRecall">吃了或喝了别的</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" data-v="unknown" bindtap="onRecall">记不清了</button>
+    </view>
+  </block>
+
+  <!-- 第一次记甜的：说明一次为什么要记（第六轮；同意已经在开场 N2 一起取得，不再问第二次） -->
+  <block wx:if="{{showSugarIntro}}">
+    <view class="scrim" bindtap="closeSugarIntro"></view>
+    <view class="sheet">
+      <view class="sheet-handle"></view>
+      <view class="t-title-large">为什么要记甜的？</view>
+      <view class="gap-8"></view>
+      <view class="t-body-large">经常吃太多高糖的东西、喝太多碳酸饮料，会引起蛀牙或牙齿敏感。记下来，就能看到自己一天喝了几杯、吃了几次。</view>
+      <view wx:if="{{introConsent}}" class="t-body-medium c-variant intro-note">记录只存在这台手机的微信里，随时可以在“我的”里删除。</view>
+      <view class="gap-16"></view>
+      <button class="btn btn-filled block" hover-class="pressed" bindtap="onSugarIntroOk">记下这一笔</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" bindtap="closeSugarIntro">先不记</button>
+    </view>
+  </block>
+
+  <tk-snackbar id="snack" nav="{{true}}" bind:action="onSnackAction" />
+</view>

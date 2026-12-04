@@ -1,0 +1,73 @@
+<view class="tk-root has-nav {{themeClass}}">
+  <!-- 个资页：不显示背景水波（docs/09） -->
+  <view class="tk-in-{{enterKey}}">
+  <top-app-bar title="我的" />
+
+  <!-- 卡册（第二轮从底部导航移到这里） -->
+  <view class="card card-filled section list-card">
+    <view class="list-item" hover-class="pressed" bindtap="goCards">
+      <view class="grow">
+        <view class="t-body-large">卡册</view>
+        <view class="t-body-medium c-variant">已收集 {{collected}}/{{total}} 张“你知道吗”</view>
+      </view>
+      <view class="ms ms-chevron_right"></view>
+    </view>
+  </view>
+
+  <view class="t-title-small c-primary head">提醒</view>
+  <view class="card card-filled section">
+    <picker mode="time" value="{{times.morning}}" data-k="morning" bindchange="onReminderTime">
+      <view class="item row-between"><text class="t-body-large">早上刷牙提醒</text><text class="t-title-medium c-primary">{{times.morning}}</text></view>
+    </picker>
+    <view class="divider"></view>
+    <picker mode="time" value="{{times.night}}" data-k="night" bindchange="onReminderTime">
+      <view class="item row-between"><text class="t-body-large">睡前刷牙提醒</text><text class="t-title-medium c-primary">{{times.night}}</text></view>
+    </picker>
+    <view class="gap-8"></view>
+    <view class="t-body-small c-variant">{{remindStatus}}</view>
+    <view class="row sub-actions">
+      <button class="btn btn-tonal" hover-class="pressed" data-slot="morning" bindtap="onSubscribe">开早上提醒</button>
+      <button class="btn btn-tonal" hover-class="pressed" data-slot="night" bindtap="onSubscribe">开睡前提醒</button>
+    </view>
+  </view>
+
+  <view class="t-title-small c-primary head">作息</view>
+  <view class="card card-filled section">
+    <picker mode="time" value="{{wake}}" data-k="wake" bindchange="onSleepTime">
+      <view class="item row-between"><text class="t-body-large">起床</text><text class="t-title-medium c-primary">{{wake}}</text></view>
+    </picker>
+    <view class="divider"></view>
+    <picker mode="time" value="{{bed}}" data-k="bed" bindchange="onSleepTime">
+      <view class="item row-between"><text class="t-body-large">入睡</text><text class="t-title-medium c-primary">{{bed}}</text></view>
+    </picker>
+    <view class="t-body-small c-variant">起床时间用来分开早上和午间；入睡时间用来安排睡前提醒。</view>
+  </view>
+
+  <view class="card card-filled section list-card">
+    <view class="list-item" hover-class="pressed" bindtap="goReview"><text class="t-body-large grow">4 周回顾</text><view class="ms ms-chevron_right"></view></view>
+    <view class="divider inset"></view>
+    <view class="list-item" hover-class="pressed" bindtap="onAdjust">
+      <view class="grow">
+        <view class="t-body-large">调整牙齿卫生状况</view>
+        <view class="t-body-medium c-variant">修改护牙小测的答案，打卡记录不变</view>
+      </view>
+      <view class="ms ms-chevron_right"></view>
+    </view>
+  </view>
+
+  <view class="t-title-small c-primary head">数据</view>
+  <view class="card card-filled section">
+    <view class="t-body-medium">打卡记录、每晚记录、甜饮甜食记录和问卷答案只存在这台手机的微信里。开通提醒后，只有提醒时间和剩余提醒次数会存在云端。</view>
+    <view class="t-body-small c-variant">换手机或删除小程序后，本机的记录不会跟着走。</view>
+    <view class="gap-12"></view>
+    <button class="btn btn-outlined block" hover-class="pressed" bindtap="onDeleteAll">初始化并删除所有数据</button>
+  </view>
+
+  <view class="center t-body-small c-variant">齿守 Phase 01 · 帮你养成习惯，不提供诊断</view>
+
+  </view>
+
+  <!-- 初始化和删除所有数据是同一个动作（第四轮）：删掉本机和云端的数据，再从开场重新开始 -->
+  <tk-dialog id="dlg-delete" show="{{dialog === 'delete'}}" title="初始化并删除所有数据？" content="会删除这台手机上的打卡记录、每晚记录、甜饮甜食记录、护牙小测答案、作息与提醒设置和卡册；开通了提醒的话，也会删除云端的提醒时间。删除后不能恢复，之后从开场重新开始。" confirm-text="删除" cancel-text="先不删" bind:confirm="confirmDelete" bind:cancel="closeDialog" />
+  <tk-snackbar id="snack" nav="{{true}}" />
+</view>

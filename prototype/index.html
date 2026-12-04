@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>齒守 ToothKeeper</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+/* Layout: one phone-width column app shell — sticky top bar, scrolling cards, fixed bottom tab bar.
+   Palette: enamel-tinted neutrals, gum pink for anatomy only, disclosing-tablet magenta as the single accent. */
+:root {
+  --bg: #F2F6F5;
+  --surface: #FFFFFF;
+  --surface-2: #E6EDEB;
+  --ink: #142624;
+  --ink-2: #4A5D5A;
+  --line: #D2DDDA;
+  --accent: #A3216E;
+  --accent-soft: #F7E4EF;
+  --accent-ink: #FFFFFF;
+  --gum: #E99A95;
+  --tooth: #FFFDF7;
+  --ok: #17694C;
+  --ok-soft: #DCEFE6;
+  --warn: #8A5600;
+  --warn-soft: #FBEFD6;
+  --bad: #B3261E;
+  --bad-soft: #F9E0DD;
+  --font-display: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", serif;
+  --font-body: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 14px;
+  --tabbar-h: 62px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1615; --surface: #162120; --surface-2: #1F2C2A; --ink: #E5EEEB; --ink-2: #A2B4B0; --line: #2C3B39;
+    --accent: #E681BB; --accent-soft: #3A1C2E; --accent-ink: #1B0A14; --gum: #B9625E; --tooth: #EDEAE1;
+    --ok: #6FD3A6; --ok-soft: #15322A; --warn: #F0C169; --warn-soft: #382B12; --bad: #F48A80; --bad-soft: #3D1917;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1615; --surface: #162120; --surface-2: #1F2C2A; --ink: #E5EEEB; --ink-2: #A2B4B0; --line: #2C3B39;
+  --accent: #E681BB; --accent-soft: #3A1C2E; --accent-ink: #1B0A14; --gum: #B9625E; --tooth: #EDEAE1;
+  --ok: #6FD3A6; --ok-soft: #15322A; --warn: #F0C169; --warn-soft: #382B12; --bad: #F48A80; --bad-soft: #3D1917;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.65;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.3; text-wrap: balance; margin: 0; color: var(--ink); }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.875rem; }
+.eyebrow { font-family: var(--font-data); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--ink-2); }
+
+/* ---------- shell */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.topbar-inner, .shell, .tabbar-inner { max-width: 600px; margin: 0 auto; }
+.topbar-inner {
+  display: flex; align-items: center; gap: 10px; padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
+.brand svg { width: 26px; height: 26px; flex: none; }
+.brand-name { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; letter-spacing: 0.04em; }
+.brand-latin { font-family: var(--font-data); font-size: 0.75rem; color: var(--ink-2); letter-spacing: 0.04em; }
+.badge { margin-left: auto; font-family: var(--font-data); font-size: 0.6875rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.shell {
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom, 0px));
+}
+.view { display: grid; gap: 16px; min-width: 0; }
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.tabbar-inner { display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab {
+  display: grid; justify-items: center; align-content: center; gap: 2px; min-height: var(--tabbar-h);
+  color: var(--ink-2); text-decoration: none; font-size: 0.75rem; border-radius: 10px;
+}
+.tab svg { width: 24px; height: 24px; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.tab:focus-visible, .btn:focus-visible, .chip-btn:focus-visible, .check:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- building blocks */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.center { justify-content: center; }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; font-weight: 600; font-size: 0.9375rem; padding: 9px 18px; min-height: 44px; border-radius: 999px;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+}
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-family: var(--font-data); font-size: 0.6875rem; line-height: 1.6; color: var(--ink-2); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; }
+.kind { justify-self: start; font-size: 0.75rem; font-weight: 700; padding: 1px 8px; border-radius: 6px; }
+.kind.keep { background: var(--ok-soft); color: var(--ok); }
+.kind.change { background: var(--warn-soft); color: var(--warn); }
+.kind.add { background: var(--accent-soft); color: var(--accent); }
+.kind.tip, .kind.info { background: var(--surface-2); color: var(--ink-2); }
+.kind.caution { background: var(--warn-soft); color: var(--warn); }
+.kind.warning { background: var(--bad-soft); color: var(--bad); }
+.items { list-style: none; margin: 0; padding: 0; display: grid; }
+.items > li { display: grid; gap: 4px; padding-block: 12px; border-top: 1px solid var(--line); min-width: 0; }
+.items > li:first-child { border-top: 0; padding-top: 0; }
+.items > li:last-child { padding-bottom: 0; }
+.detail { font-size: 0.875rem; color: var(--ink-2); }
+
+/* ---------- plan */
+.example { background: var(--accent-soft); border-color: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn {
+  appearance: none; font: inherit; font-size: 0.875rem; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer;
+}
+.chip-btn[aria-pressed="true"] { border-color: var(--accent); font-weight: 700; }
+.plan-head { display: grid; gap: 6px; }
+.triage { border-radius: var(--radius); padding: 16px; display: grid; gap: 8px; border: 2px solid var(--warn); background: var(--surface); }
+.triage.emergency { background: var(--bad-soft); border-color: var(--bad); }
+.triage.urgent { background: var(--warn-soft); border-color: var(--warn); }
+.triage .level { font-family: var(--font-data); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; color: var(--warn); }
+.triage.emergency .level { color: var(--bad); }
+.triage ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.risks { display: grid; gap: 14px; }
+.risk { display: grid; grid-template-columns: 6.5em 1fr auto; align-items: center; gap: 4px 12px; }
+.risk-name { font-weight: 600; }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.meter i { height: 8px; border-radius: 4px; background: var(--surface-2); }
+.risk[data-level="low"] .meter i:first-child { background: var(--ok); }
+.risk[data-level="moderate"] .meter i:nth-child(-n+2) { background: var(--warn); }
+.risk[data-level="high"] .meter i { background: var(--bad); }
+.pill { font-size: 0.8125rem; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+.pill.low { background: var(--ok-soft); color: var(--ok); }
+.pill.moderate { background: var(--warn-soft); color: var(--warn); }
+.pill.high { background: var(--bad-soft); color: var(--bad); }
+.risk .drivers { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--ink-2); }
+.prio { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: prio; }
+.prio > li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; counter-increment: prio; }
+.prio > li::before { content: counter(prio); font-family: var(--font-data); font-weight: 600; font-size: 1.375rem; line-height: 1.3; color: var(--accent); }
+.prio > li > div { display: grid; gap: 4px; min-width: 0; }
+.prio-text { font-weight: 600; }
+.timeline { display: grid; }
+.slot { display: grid; grid-template-columns: 3.25rem 1fr; gap: 12px; padding-block: 14px; border-top: 1px solid var(--line); }
+.slot:first-child { border-top: 0; padding-top: 0; }
+.slot:last-child { padding-bottom: 0; }
+.when { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.0625rem; }
+.bass { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.bass svg { width: 100%; max-width: 280px; height: auto; display: block; }
+.bass figcaption { font-size: 0.8125rem; color: var(--ink-2); text-align: center; }
+.b-tooth { fill: var(--tooth); stroke: var(--ink-2); stroke-width: 1.5; }
+.b-gum { fill: var(--gum); fill-opacity: 0.75; stroke: none; }
+.b-axis { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 4; }
+.b-head { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 1.2; }
+.b-bristle { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; }
+.b-mark { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+.b-ref { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; }
+.b-label { fill: var(--ink); font-size: 12px; font-family: var(--font-body); }
+.b-label.strong { font-family: var(--font-data); font-weight: 600; font-size: 13px; fill: var(--accent); }
+.sources summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sources summary::-webkit-details-marker { display: none; }
+.sources summary::after { content: "展開"; font-size: 0.8125rem; color: var(--ink-2); }
+.sources[open] summary::after { content: "收合"; }
+.refs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 0.8125rem; color: var(--ink-2); }
+.refs li { overflow-wrap: anywhere; }
+.disclaimer { padding-inline: 4px; }
+
+/* ---------- assess */
+.assess-head { display: grid; gap: 8px; }
+.steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.steps i { height: 4px; border-radius: 2px; background: var(--surface-2); }
+.steps i.on { background: var(--accent); }
+.form { gap: 22px; }
+.field { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.field > legend, .field > label { font-weight: 600; padding: 0; }
+.field > legend { margin-bottom: 8px; }
+.hint { font-size: 0.8125rem; color: var(--ink-2); margin-top: -4px; }
+.chip { position: relative; display: inline-flex; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.chip span {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 0.9375rem; line-height: 1.35;
+}
+.chip input:checked + span { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.chip input:checked + span::before { content: "✓"; margin-right: 6px; color: var(--accent); }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip.flag input:checked + span { background: var(--bad-soft); border-color: var(--bad); }
+.chip.flag input:checked + span::before { color: var(--bad); }
+input[type="number"], input[type="time"], input[type="date"], select {
+  font: inherit; font-family: var(--font-data); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 44px; max-width: 100%;
+}
+input[type="number"] { width: 7.5em; }
+input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.converter { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; }
+.converter summary { cursor: pointer; font-size: 0.875rem; color: var(--accent); font-weight: 600; }
+.converter .row { margin-top: 10px; }
+.converter output { font-family: var(--font-data); font-size: 0.875rem; }
+.nav { justify-content: space-between; }
+.error { color: var(--bad); font-size: 0.875rem; font-weight: 600; }
+
+/* ---------- coach */
+.coach-stage { justify-items: center; text-align: center; }
+.arch { width: 100%; max-width: 300px; height: auto; display: block; }
+.arch .gum { fill: var(--gum); fill-opacity: 0.32; }
+.arch .tooth { fill: var(--tooth); stroke: var(--ink-2); stroke-width: 1; }
+.arch .band { fill: var(--accent); fill-opacity: 0; transition: fill-opacity 0.2s; }
+.arch .band.done { fill: var(--ok); fill-opacity: 0.22; }
+.arch .band.active { fill: var(--accent); fill-opacity: 0.5; }
+.arch .lbl { fill: var(--ink-2); font-size: 13px; font-family: var(--font-body); }
+.timer { font-family: var(--font-data); font-size: 3.25rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.zone { display: grid; gap: 2px; min-height: 6.5em; align-content: start; }
+.zone-label { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; }
+.zone-fdi { font-family: var(--font-data); font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.zone-tip { font-size: 0.9375rem; }
+.zone-bar { width: 100%; max-width: 320px; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.zone-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.done-panel { display: grid; gap: 10px; padding: 14px; border-radius: 12px; background: var(--ok-soft); width: 100%; }
+.steps-list { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+
+/* ---------- track */
+.checks { display: grid; gap: 8px; }
+.check {
+  appearance: none; font: inherit; color: var(--ink); text-align: left; width: 100%; min-height: 52px; cursor: pointer;
+  display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px;
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.check .box { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 0.875rem; line-height: 1; }
+.check[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.check .key { font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+.stat { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.stat b { font-family: var(--font-data); font-size: 2.5rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; }
+.day { aspect-ratio: 1; max-width: 100%; border-radius: 6px; background: var(--surface-2); }
+.day[data-l="1"] { background: var(--accent-soft); }
+.day[data-l="2"] { background: var(--accent); opacity: 0.55; }
+.day[data-l="3"] { background: var(--accent); }
+.day.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.days-axis { display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 0.75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.75rem; color: var(--ink-2); align-items: center; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.duo { background: var(--surface-2); border-color: transparent; }
+
+@media (max-width: 380px) {
+  h1 { font-size: 1.5rem; }
+  .risk { grid-template-columns: 5.5em 1fr auto; }
+  .timer { font-size: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#plan" aria-label="齒守 ToothKeeper，回到計畫">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c-2.5 0-4 2-4 4.5 0 2 .8 3.4 1.5 4.6.6 1 .9 2.6 1.1 4.2.2 1.8.6 4.7 1.9 4.7 1.2 0 1.5-2.4 1.9-4.2.3-1.2.9-2 1.6-2s1.3.8 1.6 2c.4 1.8.7 4.2 1.9 4.2 1.3 0 1.7-2.9 1.9-4.7.2-1.6.5-3.2 1.1-4.2.7-1.2 1.5-2.6 1.5-4.6C21 5 19.5 3 17 3c-1.9 0-2.9 1-5 1S8.9 3 7 3z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span class="brand-name">齒守</span><span class="brand-latin">ToothKeeper</span>
+    </a>
+    <span class="badge">原型 v0.1・非診斷</span>
+  </div>
+</header>
+
+<main class="shell">
+  <p id="app-error" class="card error" hidden>無法載入規則引擎（engine.js）。請確認它和這個頁面放在同一個資料夾。</p>
+  <section id="view-plan" class="view" aria-label="計畫"></section>
+  <section id="view-assess" class="view" aria-label="評估" hidden></section>
+  <section id="view-coach" class="view" aria-label="刷牙教練" hidden></section>
+  <section id="view-track" class="view" aria-label="紀錄" hidden></section>
+</main>
+
+<nav class="tabbar" aria-label="主要功能">
+  <div class="tabbar-inner">
+    <a class="tab" href="#plan" data-view="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6v3H9z"/><path d="M7 5H5v15.5h14V5h-2"/><path d="M8.5 11.5l2 2 4.5-4.5"/><path d="M8.5 17h7"/></svg>
+      <span>計畫</span>
+    </a>
+    <a class="tab" href="#assess" data-view="assess">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+      <span>評估</span>
+    </a>
+    <a class="tab" href="#coach" data-view="coach">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5"/><path d="M10 3h4"/><path d="M18.5 6.5l1.5-1.5"/></svg>
+      <span>刷牙教練</span>
+    </a>
+    <a class="tab" href="#track" data-view="track">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9 15l2 2 4-4"/></svg>
+      <span>紀錄</span>
+    </a>
+  </div>
+</nav>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var TK = window.ToothKeeper;
+  if (!TK) { document.getElementById('app-error').hidden = false; return; }
+
+  // ------------------------------------------------------------------ helpers
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const pad = (n) => String(n).padStart(2, '0');
+  const dkey = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+  const addMonths = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setMonth(x.getMonth() + n); return x; };
+  const parseDay = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  const fmtDay = (d) => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+  const WEEK = '日一二三四五六';
+  const KIND = { keep: '保留', change: '更換', add: '新增', tip: '提示' };
+  const LEVEL = { info: '說明', caution: '留意', warning: '注意' };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('tk.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('tk.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: keep in memory */ } },
+    del(k) { try { localStorage.removeItem('tk.' + k); } catch (e) { /* ignore */ } },
+    clear() { try { Object.keys(localStorage).filter((k) => k.indexOf('tk.') === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ } },
+  };
+
+  // ------------------------------------------------------------------ state
+  const state = { profile: null, isExample: true, exampleId: 'office', result: null, draft: null, step: 0, log: {}, dates: {} };
+
+  function useExample(id) {
+    const d = TK.DEMO_PERSONAS.find((p) => p.id === id) || TK.DEMO_PERSONAS[0];
+    state.profile = d.profile; state.isExample = true; state.exampleId = d.id;
+  }
+  function saveProfile() {
+    store.set('profile', state.profile); store.set('isExample', state.isExample); store.set('exampleId', state.exampleId);
+  }
+  function compute() { state.result = TK.assess(state.profile); }
+  function load() {
+    const saved = store.get('profile', null);
+    if (saved) { state.profile = saved; state.isExample = store.get('isExample', false); state.exampleId = store.get('exampleId', null); }
+    else useExample('office');
+    const draft = store.get('draft', null);
+    if (draft && draft.draft) { state.draft = TK.normalize(draft.draft); state.step = Math.min(Math.max(0, draft.step | 0), STEPS.length - 1); }
+    state.log = store.get('log', {}) || {};
+    state.dates = store.get('dates', {}) || {};
+    compute();
+  }
+
+  // ------------------------------------------------------------------ assessment form
+  const opt = (v, label, show) => [v, label, show];
+  const STEPS = [
+    { title: '對象與年齡', fields: [
+      { key: 'subject', type: 'single', label: '這份評估是為誰做的？', options: [opt('self', '我自己'), opt('child', '我的孩子'), opt('elder', '我照顧的長輩')] },
+      { key: 'age', type: 'number', label: '年齡（歲）', hint: '未滿 1 歲請填 0。', min: 0, max: 110 },
+      { key: 'naturalTeeth', type: 'bool', label: '已經長出第一顆牙了嗎？', yes: '已經長牙', no: '還沒', show: (d) => d.age < 2 },
+      { key: 'conditions', type: 'multi', label: '目前的狀況（可複選，選填）', hint: '健康資訊只存在這台裝置。', options: [
+        opt('pregnant', '懷孕中', (d) => d.age >= 12 && d.age <= 55),
+        opt('braces', '戴固定式矯正器', (d) => d.age >= 6),
+        opt('aligners', '戴透明牙套', (d) => d.age >= 10),
+        opt('implants', '有植牙', (d) => d.age >= 18),
+        opt('dentures', '有活動假牙', (d) => d.age >= 18),
+        opt('diabetes', '糖尿病'),
+        opt('dry_mouth', '常口乾，或吃會口乾的藥'),
+        opt('gerd_vomiting', '胃食道逆流或常嘔吐', (d) => d.age >= 6),
+        opt('bruxism', '夜間磨牙或白天緊咬', (d) => d.age >= 6),
+        opt('head_neck_radiation', '頭頸部放射治療（現在或過去）'),
+        opt('antiresorptive', '使用骨質疏鬆或骨轉移用藥（雙磷酸鹽、denosumab）', (d) => d.age >= 18),
+        opt('anticoagulant', '服用抗凝血或抗血小板藥', (d) => d.age >= 18),
+        opt('heart_prophylaxis', '人工心臟瓣膜，或曾患感染性心內膜炎'),
+        opt('limited_dexterity', '手部不便，或需要別人幫忙刷牙'),
+      ] },
+      { key: 'naturalTeeth', type: 'bool', label: '除了假牙，還有自己的牙齒嗎？', yes: '還有', no: '全口都是假牙', show: (d) => d.age >= 2 && d.conditions.includes('dentures') },
+    ] },
+    { title: '環境', fields: [
+      { key: 'region', type: 'single', label: '你住在哪裡？', options: [opt('TW', '台灣'), opt('HK', '香港'), opt('CN', '中國大陸'), opt('JP', '日本'), opt('SG', '新加坡'), opt('US', '美國'), opt('OTHER', '其他')] },
+      { key: 'water', type: 'single', label: '平常喝什麼水？', options: [opt('tap', '自來水（煮沸或一般過濾）'), opt('filtered_ro', 'RO 逆滲透水'), opt('bottled', '瓶裝水'), opt('well', '井水或山泉水'), opt('unknown', '不確定')] },
+      { key: 'settings', type: 'multi', label: '你的生活情境（可複選）', options: [opt('office', '上班或上課，午餐後不方便刷牙'), opt('shift', '輪班或夜班'), opt('travel', '常出差或旅行'), opt('outdoor', '常在戶外或缺水的地方'), opt('care', '在照護機構，或由他人協助'), opt('sports', '打球或接觸性運動')] },
+      { key: 'household', type: 'multi', label: '家裡有…（可複選）', options: [opt('young_kids', '6 歲以下的孩子'), opt('dog', '狗')] },
+    ] },
+    { title: '時間與作息', fields: [
+      { key: 'wake', type: 'time', label: '通常幾點起床？' },
+      { key: 'sleep', type: 'time', label: '通常幾點睡？', hint: '輪班的話，填主要睡眠的時間。' },
+      { key: 'brushTimes', type: 'multi', label: '平常什麼時候刷牙？（可複選）', options: [opt('wake', '起床後'), opt('after_breakfast', '早餐後'), opt('after_lunch', '午餐後'), opt('after_dinner', '晚餐後'), opt('bedtime', '睡前')] },
+      { key: 'brushDuration', type: 'single', label: '每次大概刷多久？', options: [opt('lt1', '不到 1 分鐘'), opt('1to2', '1–2 分鐘'), opt('2plus', '2 分鐘以上')] },
+      { key: 'afterNightBrush', type: 'single', label: '睡前刷完牙後，還會吃喝嗎？', options: [opt('nothing', '只喝白開水'), opt('sometimes', '偶爾會'), opt('often', '常常會')] },
+      { key: 'brushAfterAcid', type: 'bool', label: '吃完水果、喝完果汁或汽水，會馬上刷牙嗎？', yes: '會', no: '不會' },
+      { key: 'lastVisit', type: 'single', label: '上次看牙或洗牙是什麼時候？', options: [opt('lt6m', '半年內'), opt('6to12m', '半年到 1 年'), opt('1to2y', '1–2 年'), opt('2plus', '2 年以上'), opt('never', '從來沒有')] },
+    ] },
+    { title: '工具與材料', fields: [
+      { key: 'brush', type: 'single', label: '用哪種牙刷？', options: [opt('manual_soft', '手動・軟毛'), opt('manual_firm', '手動・中毛或硬毛'), opt('electric', '電動牙刷')] },
+      { key: 'brushAge', type: 'single', label: '這支牙刷（或刷頭）用多久了？', options: [opt('lt3m', '3 個月內'), opt('3to6m', '3–6 個月'), opt('6plus', '超過 6 個月'), opt('unknown', '不記得')] },
+      { key: 'paste', type: 'single', label: '牙膏的含氟量？', hint: '看牙膏背面的成分；只寫百分比的話，用下方換算器。', converter: true,
+        options: [opt('f1000', '含氟 1000–1500 ppm'), opt('flow', '含氟，但低於 1000 ppm'), opt('fhigh', '高於 1500 ppm（處方）'), opt('none', '不含氟或天然草本'), opt('unknown', '不確定')] },
+      { key: 'pasteType', type: 'multi', label: '牙膏的類型（可複選）', options: [opt('whitening', '美白'), opt('sensitive', '抗敏感'), opt('charcoal', '竹炭或活性碳'), opt('hap', '羥基磷灰石')] },
+      { key: 'rinse', type: 'single', label: '刷完牙怎麼漱口？', options: [opt('spit', '吐掉，不漱口'), opt('small', '一小口水漱一次'), opt('full', '大口漱好幾次')] },
+      { key: 'interdental', type: 'multi', label: '清牙縫用什麼？（可複選）', options: [opt('floss', '牙線'), opt('floss_pick', '牙線棒'), opt('idb', '牙間刷'), opt('water_flosser', '沖牙機'), opt('toothpick', '牙籤'), opt('none', '都沒有')] },
+      { key: 'interdentalFreq', type: 'single', label: '多久清一次牙縫？', options: [opt('daily', '每天'), opt('weekly', '每週幾次'), opt('rarely', '很少或從不')], show: (d) => d.interdental.length > 0 && !d.interdental.includes('none') },
+      { key: 'mouthwash', type: 'single', label: '用漱口水嗎？', options: [opt('none', '不用'), opt('fluoride', '含氟漱口水'), opt('antiseptic', '一般漱口水（無酒精）'), opt('alcohol', '含酒精漱口水'), opt('chx', '牙醫開的氯己定（CHX）')] },
+      { key: 'extras', type: 'multi', label: '其他工具（可複選）', options: [opt('tongue', '舌苔刷'), opt('end_tuft', '單束毛牙刷'), opt('gum', '無糖口香糖'), opt('disclosing', '牙菌斑顯示劑')] },
+    ] },
+    { title: '飲食與習慣', fields: [
+      { key: 'snacks', type: 'single', num: true, label: '兩餐之間吃含糖零食或飲料，一天幾次？', options: [opt(0, '0 次'), opt(1, '1 次'), opt(2, '2 次'), opt(3, '3 次以上')] },
+      { key: 'sweetDrinks', type: 'single', label: '手搖飲或含糖飲料？', options: [opt('rare', '很少'), opt('weekly', '每週幾杯'), opt('daily', '每天 1 杯'), opt('multi', '每天 2 杯以上')] },
+      { key: 'sipping', type: 'bool', label: '飲料常常小口慢慢喝，一杯超過 30 分鐘？', yes: '會', no: '不會' },
+      { key: 'acidic', type: 'single', label: '酸性飲料（汽水含無糖、運動飲料、果汁、檸檬水、水果醋）？', options: [opt('rare', '很少'), opt('daily', '每天'), opt('multi', '每天好幾次')] },
+      { key: 'bottleSleep', type: 'bool', label: '孩子會含著奶瓶，或邊喝奶邊睡著嗎？', yes: '會', no: '不會', show: (d) => d.age < 6 },
+      { key: 'caregiverCaries', type: 'bool', label: '主要照顧者最近一年有蛀牙嗎？', yes: '有', no: '沒有', show: (d) => d.age < 6 },
+      { key: 'tobacco', type: 'single', label: '吸菸（含電子菸、加熱菸）？', options: [opt('never', '從不'), opt('former', '已戒'), opt('current', '目前有')], show: (d) => d.age >= 10 },
+      { key: 'betel', type: 'single', label: '嚼檳榔？', options: [opt('never', '從不'), opt('former', '已戒'), opt('current', '目前有')], show: (d) => d.age >= 10 },
+      { key: 'alcohol', type: 'single', label: '喝酒？', options: [opt('none', '不喝'), opt('social', '偶爾'), opt('frequent', '每週好幾次')], show: (d) => d.age >= 15 },
+    ] },
+    { title: '自我檢查', fields: [
+      { key: 'symptoms', type: 'multi', label: '最近有這些情況嗎？（可複選）', options: [
+        opt('bleeding', '刷牙或用牙線時流血'), opt('swollen', '牙齦紅腫'), opt('sensitive', '冷、熱、酸會痠痛'), opt('bad_breath', '口臭一直沒改善'),
+        opt('recession', '牙齦萎縮，牙齒看起來變長', (d) => d.age >= 13), opt('loose', '牙齒鬆動或位置改變', (d) => d.age >= 13),
+        opt('cavity', '看到黑點、蛀洞，或常卡食物'), opt('white_spots', '牙齒有粉筆般的白色斑點', (d) => d.age < 13),
+      ] },
+      { key: 'cavities3y', type: 'single', label: '過去 3 年有蛀牙或補牙嗎？', options: [opt('none', '沒有'), opt('one', '1 次'), opt('multi', '2 次以上'), opt('unknown', '不確定')] },
+      { key: 'redFlags', type: 'multi', flag: true, label: '有沒有以下狀況？', hint: '有任一項，計畫最上方會先告訴你該怎麼就醫。', options: [
+        opt('swelling_fever', '臉頰、下巴或頸部腫脹，合併發燒'), opt('airway', '吞嚥或呼吸困難'), opt('trauma_avulsion', '撞擊後牙齒整顆掉出'),
+        opt('trauma_other', '撞擊後牙齒斷裂、移位或咬合改變'), opt('bleeding_uncontrolled', '出血持續加壓仍止不住'), opt('severe_pain', '劇烈牙痛，痛到睡不著'),
+        opt('abscess', '牙齦長膿包或流膿'), opt('ulcer_2w', '口腔破皮超過 2 週沒好'), opt('patch', '口腔有不明白斑或紅斑'),
+        opt('lump', '口腔或頸部有硬塊，或張口變困難'), opt('numb', '嘴唇或舌頭不明原因麻木'),
+      ] },
+    ] },
+  ];
+
+  const CONVERTER_HTML = `
+    <details class="converter" id="cv">
+      <summary>只寫百分比？換算含氟量</summary>
+      <div class="row">
+        <label class="small" for="cv-compound">成分</label>
+        <select id="cv-compound">${Object.keys(TK.F_COMPOUNDS).map((k) => `<option value="${k}">${esc(TK.F_COMPOUNDS[k].name)}</option>`).join('')}</select>
+        <label class="small" for="cv-pct">百分比</label>
+        <input id="cv-pct" type="number" step="0.001" min="0" max="5" inputmode="decimal" placeholder="0.32">
+      </div>
+      <p><output id="cv-out" for="cv-compound cv-pct">輸入百分比，例如 0.32</output></p>
+      <button type="button" class="btn" data-act="cv-apply" id="cv-apply" hidden>套用到上面的選項</button>
+    </details>`;
+
+  function optionId(fi, key, v) { return `f${state.step}-${fi}-${key}-${String(v).replace(/[^a-z0-9_]/gi, '')}`; }
+
+  function fieldHTML(f, fi, d) {
+    const wrapAttrs = `data-fi="${fi}"`;
+    if (f.type === 'number' || f.type === 'time') {
+      const id = `f${state.step}-${fi}-${f.key}`;
+      const extra = f.type === 'number' ? `inputmode="numeric" min="${f.min}" max="${f.max}" step="1"` : '';
+      return `<div class="field" ${wrapAttrs}><label for="${id}">${esc(f.label)}</label>
+        <input id="${id}" type="${f.type}" ${extra} value="${esc(d[f.key])}" data-fi="${fi}">
+        ${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}</div>`;
+    }
+    const multi = f.type === 'multi';
+    const opts = f.type === 'bool' ? [opt('true', f.yes), opt('false', f.no)] : f.options;
+    const cur = d[f.key];
+    const isOn = (v) => (multi ? cur.includes(v) : String(cur) === String(v));
+    return `<fieldset class="field" ${wrapAttrs}><legend>${esc(f.label)}</legend>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}
+      <div class="chips">${opts.map((o, oi) => `<label class="chip${f.flag ? ' flag' : ''}" data-oi="${oi}">
+        <input type="${multi ? 'checkbox' : 'radio'}" id="${optionId(fi, f.key, o[0])}" name="n${state.step}-${fi}" value="${esc(o[0])}" data-fi="${fi}" ${isOn(o[0]) ? 'checked' : ''}><span>${esc(o[1])}</span></label>`).join('')}</div>
+      ${f.converter ? CONVERTER_HTML : ''}</fieldset>`;
+  }
+
+  function startDraft(fromCurrent) {
+    state.draft = TK.normalize(fromCurrent && !state.isExample ? state.profile : TK.DEFAULTS);
+    state.step = 0;
+    persistDraft();
+  }
+  function persistDraft() { store.set('draft', { draft: state.draft, step: state.step }); }
+
+  function renderAssess() {
+    if (!state.draft) startDraft(!state.isExample);
+    const st = STEPS[state.step];
+    const last = state.step === STEPS.length - 1;
+    $('#view-assess').innerHTML = `
+      <header class="assess-head">
+        <p class="eyebrow">評估・第 ${state.step + 1} 步，共 ${STEPS.length} 步</p>
+        <h1>${esc(st.title)}</h1>
+        <div class="steps" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i <= state.step ? 'on' : ''}"></i>`).join('')}</div>
+      </header>
+      <form id="assess-form" class="card form" novalidate>
+        ${st.fields.map((f, fi) => fieldHTML(f, fi, state.draft)).join('')}
+        <p class="error" id="form-error" hidden></p>
+      </form>
+      <div class="row nav">
+        <button type="button" class="btn" data-act="prev" ${state.step === 0 ? 'disabled' : ''}>上一步</button>
+        <button type="button" class="btn btn-primary" data-act="next">${last ? '產生我的計畫' : '下一步'}</button>
+      </div>
+      <p class="muted small">答案只存在這台裝置的瀏覽器裡，不會上傳。這不是診斷，有疼痛或腫脹請直接就醫。</p>`;
+    applyVisibility();
+  }
+
+  // Show/hide conditional fields in place (no re-render, so taps and focus are never lost).
+  function applyVisibility() {
+    const form = $('#assess-form');
+    if (!form) return;
+    const d = state.draft;
+    STEPS[state.step].fields.forEach((f, fi) => {
+      const wrap = form.querySelector(`.field[data-fi="${fi}"]`);
+      if (!wrap) return;
+      wrap.hidden = !!(f.show && !f.show(d));
+      if (!f.options) return;
+      f.options.forEach((o, oi) => {
+        if (!o[2]) return;
+        const label = wrap.querySelector(`.chip[data-oi="${oi}"]`);
+        const visible = o[2](d);
+        label.hidden = !visible;
+        const input = label.querySelector('input');
+        if (!visible && input.checked) {
+          input.checked = false;
+          if (f.type === 'multi') d[f.key] = d[f.key].filter((v) => v !== o[0]);
+        }
+      });
+    });
+  }
+
+  function onFormInput(e) {
+    const t = e.target;
+    if (!t.closest || !t.closest('#assess-form') || t.dataset.fi == null) return;
+    const f = STEPS[state.step].fields[+t.dataset.fi];
+    const d = state.draft;
+    if (f.type === 'multi') {
+      const group = $$(`input[name="${t.name}"]`);
+      if (f.key === 'interdental') {
+        if (t.value === 'none' && t.checked) group.forEach((x) => { if (x !== t) x.checked = false; });
+        if (t.value !== 'none' && t.checked) group.forEach((x) => { if (x.value === 'none') x.checked = false; });
+      }
+      d[f.key] = group.filter((x) => x.checked).map((x) => x.value);
+    } else if (f.type === 'bool') {
+      d[f.key] = t.value === 'true';
+    } else if (f.type === 'number') {
+      if (t.value === '') return;
+      const n = Math.floor(Number(t.value));
+      if (Number.isFinite(n)) d[f.key] = Math.min(f.max, Math.max(f.min, n));
+    } else if (f.type === 'time') {
+      if (t.value) d[f.key] = t.value;
+    } else {
+      d[f.key] = f.num ? Number(t.value) : t.value;
+    }
+    applyVisibility();
+    persistDraft();
+  }
+
+  function nextStep() {
+    const err = $('#form-error');
+    const ageInput = $('#assess-form input[type="number"]');
+    if (ageInput && (ageInput.value === '' || !Number.isFinite(Number(ageInput.value)))) {
+      err.textContent = '請填年齡（未滿 1 歲填 0）。';
+      err.hidden = false;
+      ageInput.focus();
+      return;
+    }
+    if (state.step < STEPS.length - 1) {
+      state.step += 1; persistDraft(); renderAssess(); window.scrollTo(0, 0);
+      return;
+    }
+    state.profile = TK.normalize(state.draft);
+    state.isExample = false; state.exampleId = null;
+    saveProfile(); compute();
+    state.draft = null; store.del('draft');
+    location.hash = '#plan';
+  }
+  function prevStep() {
+    if (state.step === 0) return;
+    state.step -= 1; persistDraft(); renderAssess(); window.scrollTo(0, 0);
+  }
+
+  function updateConverter() {
+    const pct = $('#cv-pct');
+    if (!pct) return;
+    const compound = $('#cv-compound').value;
+    const ppm = TK.fluoridePpmFromLabel(compound, pct.value);
+    const out = $('#cv-out');
+    const apply = $('#cv-apply');
+    const cat = TK.ppmCategory(ppm);
+    if (!ppm || !cat) { out.textContent = '輸入百分比，例如 0.32'; apply.hidden = true; return; }
+    out.textContent = `≈ ${ppm} ppm・${cat.label}`;
+    apply.hidden = false;
+    apply.dataset.value = cat.id === 'low' ? 'flow' : cat.id === 'high' ? 'fhigh' : 'f1000';
+  }
+
+  // ------------------------------------------------------------------ plan
+  const BASS_SVG = `
+    <figure class="bass">
+      <svg viewBox="0 0 240 212" role="img" aria-labelledby="bass-title">
+        <title id="bass-title">貝氏刷牙法剖面示意：刷毛約 45 度斜向牙齦溝</title>
+        <path class="b-tooth" d="M104 118 C 98 100, 92 80, 96 58 C 98 42, 108 30, 118 32 C 124 33, 127 40, 130 40 C 133 40, 136 33, 142 32 C 152 30, 162 42, 164 58 C 168 80, 162 100, 156 118 C 154 140, 146 172, 132 196 C 130 198, 128 198, 126 196 C 114 172, 106 140, 104 118 Z"/>
+        <path class="b-gum" d="M20 208 L20 140 C 50 136, 80 128, 96 114 C 99 111, 102 112, 104 118 C 104 140, 108 170, 113 208 Z"/>
+        <path class="b-gum" d="M220 208 L220 140 C 190 136, 180 128, 164 114 C 161 111, 158 112, 156 118 C 156 140, 152 170, 147 208 Z"/>
+        <line class="b-axis" x1="130" y1="20" x2="130" y2="208"/>
+        <g transform="translate(95 116) rotate(45)">
+          <rect class="b-head" x="-46" y="-13" width="16" height="26" rx="4"/>
+          <line class="b-bristle" x1="-30" y1="-8" x2="0" y2="-8"/>
+          <line class="b-bristle" x1="-30" y1="-2.7" x2="0" y2="-2.7"/>
+          <line class="b-bristle" x1="-30" y1="2.7" x2="0" y2="2.7"/>
+          <line class="b-bristle" x1="-30" y1="8" x2="0" y2="8"/>
+        </g>
+        <line class="b-ref" x1="95" y1="116" x2="95" y2="146"/>
+        <path class="b-mark" d="M95 140 A24 24 0 0 0 112 133"/>
+        <text class="b-label strong" x="99" y="160">45°</text>
+        <line class="b-mark" x1="62" y1="122" x2="93" y2="116"/>
+        <text class="b-label" x="14" y="126">牙齦溝</text>
+        <text class="b-label" x="130" y="84" text-anchor="middle">牙齒</text>
+        <text class="b-label" x="48" y="186" text-anchor="middle">牙齦</text>
+        <text class="b-label" x="196" y="186" text-anchor="middle">牙齦</text>
+      </svg>
+      <figcaption>剖面示意：刷毛尖端對準牙齒與牙齦的交界，小幅震動。</figcaption>
+    </figure>`;
+
+  const tagsHTML = (src) => (src && src.length ? `<span class="tags">${src.map((s) => `<span class="tag">${esc(TK.SOURCES[s] ? TK.SOURCES[s].short : s)}</span>`).join('')}</span>` : '');
+  function itemHTML(i) {
+    const badge = i.kind ? `<span class="kind ${i.kind}">${KIND[i.kind]}</span>` : i.level ? `<span class="kind ${i.level}">${LEVEL[i.level]}</span>` : '';
+    return `<li>${badge}<p>${esc(i.text)}</p>${i.detail ? `<p class="detail">${esc(i.detail)}</p>` : ''}${tagsHTML(i.src)}</li>`;
+  }
+
+  function planHeadHTML(r) {
+    const region = TK.REGIONS[r.profile.region].name;
+    const ex = state.isExample ? TK.DEMO_PERSONAS.find((d) => d.id === state.exampleId) : null;
+    const exampleCard = ex ? `
+      <div class="card example">
+        <p><strong>這是範例計畫：${esc(ex.label)}。</strong>回答 6 個步驟的問題（約 3 分鐘），就能得到你自己的版本。</p>
+        <div class="row"><a class="btn btn-primary" href="#assess" data-act="start">開始我的評估</a></div>
+        <div class="chips" role="group" aria-label="換一個範例">${TK.DEMO_PERSONAS.map((d) => `<button type="button" class="chip-btn" data-example="${d.id}" aria-pressed="${d.id === ex.id}">${esc(d.label)}</button>`).join('')}</div>
+      </div>` : '';
+    return `${exampleCard}
+      <header class="plan-head">
+        <p class="eyebrow">${esc(r.bandLabel)}・${esc(region)}</p>
+        <h1>${ex ? '範例：' + esc(ex.label) : '你的口腔保健計畫'}</h1>
+        <p class="muted small">內容版本 ${esc(r.contentVersion)}・規則引擎 ${esc(r.engineVersion)}・${ex ? '範例資料' : '根據你的回答產生'}</p>
+        ${ex ? '' : '<div class="row"><a class="btn" href="#assess" data-act="redo">重新評估</a></div>'}
+      </header>`;
+  }
+
+  function triageHTML(r) {
+    return r.triage.map((t) => `
+      <section class="triage ${t.level}" aria-label="就醫警訊">
+        <p class="level">${esc(TK.TRIAGE[t.level].label)}</p>
+        <h2>${esc(t.title)}</h2>
+        <ol>${t.actions.map((a) => `<li>${esc(a)}</li>`).join('')}</ol>
+        ${tagsHTML(t.src)}
+      </section>`).join('');
+  }
+
+  function risksHTML(r) {
+    const rows = TK.RISK_DIMS.map((dim) => {
+      const x = r.risks[dim.id];
+      const lv = x.level;
+      const shown = x.drivers.slice(0, 3);
+      const more = x.drivers.length - shown.length;
+      let text = lv === 'na' ? esc(x.note) : shown.length ? '因為：' + shown.map(esc).join('、') + (more > 0 ? `，另有 ${more} 項` : '') : '目前沒有明顯的風險因子。';
+      if (x.protective && x.protective.length) text += `<br>保護因子：${x.protective.map(esc).join('、')}`;
+      return `<div class="risk" data-level="${lv}">
+          <span class="risk-name">${esc(x.label || dim.label)}</span>
+          <span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="pill ${lv}">${TK.LEVEL_LABEL[lv]}</span>
+          <p class="drivers">${text}</p>
+        </div>`;
+    }).join('');
+    return `<section class="card" aria-labelledby="h-risk">
+        <h2 id="h-risk">風險傾向</h2>
+        <p class="muted small">依你的回答估計，不是診斷。建議和牙醫討論的回診間隔：每 ${esc(r.visit.label)}，牙醫設定的間隔優先。</p>
+        <div class="risks">${rows}</div>
+      </section>`;
+  }
+
+  function prioritiesHTML(r) {
+    if (!r.priorities.length) return '';
+    return `<section class="card" aria-labelledby="h-prio">
+        <h2 id="h-prio">前三優先</h2>
+        <p class="muted small">先把這幾件事做穩，其他慢慢來。</p>
+        <ol class="prio">${r.priorities.map((i) => `<li><div><p class="prio-text">${esc(i.text)}</p>${i.detail ? `<p class="detail">${esc(i.detail)}</p>` : ''}${tagsHTML(i.src)}</div></li>`).join('')}</ol>
+      </section>`;
+  }
+
+  function routineHTML(r) {
+    const slots = ['morning', 'day', 'bedtime'].filter((k) => r.sections[k].length);
+    if (!slots.length) return '';
+    return `<section class="card" aria-labelledby="h-day">
+        <h2 id="h-day">每日流程</h2>
+        <div class="timeline">${slots.map((k) => `
+          <div class="slot"><p class="when">${TK.SECTIONS[k]}</p><ul class="items">${r.sections[k].map(itemHTML).join('')}</ul></div>`).join('')}
+        </div>
+      </section>`;
+  }
+
+  function sectionHTML(r, key, extra) {
+    let list = r.sections[key];
+    if (!list.length) return '';
+    if (key === 'tools') {
+      const order = { change: 0, add: 1, keep: 2, tip: 3 };
+      list = list.slice().sort((a, b) => order[a.kind] - order[b.kind] || a.order - b.order);
+    }
+    return `<section class="card" aria-labelledby="h-${key}">
+        <h2 id="h-${key}">${esc(TK.SECTIONS[key])}</h2>
+        ${extra && extra.before ? extra.before : ''}
+        <ul class="items">${list.map(itemHTML).join('')}</ul>
+        ${extra && extra.after ? extra.after : ''}
+      </section>`;
+  }
+
+  function renderPlan() {
+    const r = state.result;
+    const showBass = r.profile.naturalTeeth && r.profile.age >= 6;
+    const coachBtn = r.coach.total ? '<div class="row"><a class="btn btn-primary" href="#coach">開始 2 分鐘刷牙教練</a></div>' : '';
+    $('#view-plan').innerHTML = [
+      planHeadHTML(r),
+      triageHTML(r),
+      prioritiesHTML(r),
+      risksHTML(r),
+      routineHTML(r),
+      sectionHTML(r, 'technique', { before: showBass ? BASS_SVG : '', after: coachBtn }),
+      sectionHTML(r, 'interdental'),
+      sectionHTML(r, 'tools'),
+      sectionHTML(r, 'diet'),
+      sectionHTML(r, 'special'),
+      sectionHTML(r, 'periodic'),
+      sectionHTML(r, 'resources'),
+      sectionHTML(r, 'context'),
+      sectionHTML(r, 'warnings'),
+      `<details class="card sources"><summary><h2>依據與參考（${r.sources.length}）</h2></summary>
+        <ul class="refs">${r.sources.map((s) => `<li><span class="tag">${esc(s.short)}</span> ${esc(s.full)}</li>`).join('')}</ul></details>`,
+      '<p class="disclaimer small muted">本原型用於概念驗證與衛教，不提供診斷或治療；內容尚待執業牙醫師審閱。有劇烈疼痛、臉部腫脹、出血不止或外傷，請立即就醫。</p>',
+    ].join('');
+  }
+
+  // ------------------------------------------------------------------ coach
+  // The clock is derived from timestamps; the interval only repaints, so a throttled or paused tab catches up.
+  const coach = { running: false, startedAt: 0, elapsed: 0, timer: 0, idx: -1, lastSec: -1, sound: store.get('sound', true), audio: null, wake: null };
+
+  function sector(cx, cy, r1, r2, a0, a1) {
+    const rad = (a) => (a * Math.PI) / 180;
+    const pt = (r, a) => `${(cx + r * Math.cos(rad(a))).toFixed(2)} ${(cy + r * Math.sin(rad(a))).toFixed(2)}`;
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return `M${pt(r2, a0)} A${r2} ${r2} 0 ${large} 1 ${pt(r2, a1)} L${pt(r1, a1)} A${r1} ${r1} 0 ${large} 0 ${pt(r1, a0)} Z`;
+  }
+  const ARCH = { upper: { cx: 160, cy: 150 }, lower: { cx: 160, cy: 184 } };
+  const BAND_R = { inner: [58, 76], occlusal: [76, 104], outer: [104, 122] };
+  function sectorAngles(arch, s) {
+    if (s === 'all') return arch === 'upper' ? [180, 360] : [0, 180];
+    return arch === 'upper' ? { left: [180, 233], front: [233, 307], right: [307, 360] }[s] : { right: [0, 53], front: [53, 127], left: [127, 180] }[s];
+  }
+  function archSVG(cfg) {
+    const primary = cfg.technique === 'parent';
+    const n = primary ? 10 : 14;
+    const sizes = primary ? [10.5, 10, 8.5, 8, 8, 8, 8, 8.5, 10, 10.5] : [9.5, 9.5, 8.5, 8.5, 8, 7.5, 7.5, 7.5, 7.5, 8, 8.5, 8.5, 9.5, 9.5];
+    let teeth = '';
+    ['upper', 'lower'].forEach((arch) => {
+      const c = ARCH[arch];
+      for (let k = 0; k < n; k++) {
+        const a = ((arch === 'upper' ? 190 + (k * 160) / (n - 1) : 170 - (k * 160) / (n - 1)) * Math.PI) / 180;
+        teeth += `<circle class="tooth" cx="${(c.cx + 90 * Math.cos(a)).toFixed(1)}" cy="${(c.cy + 90 * Math.sin(a)).toFixed(1)}" r="${sizes[k]}"/>`;
+      }
+    });
+    const band = (z, i) => {
+      const [a0, a1] = sectorAngles(z.arch, z.sector);
+      const [r1, r2] = BAND_R[z.band];
+      return `<path class="band" data-i="${i}" d="${sector(ARCH[z.arch].cx, ARCH[z.arch].cy, r1, r2, a0, a1)}"/>`;
+    };
+    const sideBands = cfg.zones.map((z, i) => (z.band === 'occlusal' ? '' : band(z, i))).join('');
+    const topBands = cfg.zones.map((z, i) => (z.band === 'occlusal' ? band(z, i) : '')).join('');
+    return `<svg class="arch" viewBox="0 0 320 336" role="img" aria-label="牙弓示意圖，亮起的區域是現在要刷的地方">
+      <path class="gum" d="${sector(160, 150, 56, 124, 180, 360)}"/>
+      <path class="gum" d="${sector(160, 184, 56, 124, 0, 180)}"/>
+      ${sideBands}${teeth}${topBands}
+      <text class="lbl" x="160" y="18" text-anchor="middle">上排</text>
+      <text class="lbl" x="160" y="330" text-anchor="middle">下排</text>
+      <text class="lbl" x="304" y="172" text-anchor="middle">右</text>
+      <text class="lbl" x="16" y="172" text-anchor="middle">左</text>
+    </svg>`;
+  }
+
+  function renderCoach() {
+    stopCoach(false);
+    const cfg = state.result.coach;
+    const el = $('#view-coach');
+    if (!cfg.total) {
+      el.innerHTML = `<header class="plan-head"><p class="eyebrow">刷牙教練</p><h1>${esc(cfg.techniqueLabel)}</h1></header>
+        <section class="card"><ol class="steps-list">${cfg.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>`;
+      return;
+    }
+    const first = cfg.zones[0];
+    el.innerHTML = `
+      <header class="plan-head">
+        <p class="eyebrow">刷牙教練・${esc(cfg.techniqueLabel)}</p>
+        <h1>2 分鐘，${cfg.zones.length} 個區域</h1>
+        <p class="muted small">跟著亮起的區域刷，聽到提示音就換下一區。${state.isExample ? '目前用的是範例計畫的設定。' : ''}</p>
+      </header>
+      <section class="card coach-stage">
+        ${archSVG(cfg)}
+        <p class="small muted">以你自己的左右為準，就像照鏡子。</p>
+        <div class="timer" id="c-timer" role="timer" aria-label="剩餘時間">${fmtClock(cfg.total)}</div>
+        <div class="zone" aria-live="polite">
+          <p class="zone-label" id="c-label">準備好了嗎？</p>
+          <p class="zone-fdi" id="c-fdi">FDI 牙位 ${esc(cfg.technique === 'parent' ? '55–85（乳牙）' : '17–47（恆牙）')}</p>
+          <p class="zone-tip" id="c-tip">按「開始」後，從「${esc(first.label)}」開始。</p>
+        </div>
+        <div class="zone-bar" aria-hidden="true"><i id="c-bar"></i></div>
+        <div class="row center">
+          <button type="button" class="btn btn-primary" data-act="coach-toggle" id="c-toggle">開始</button>
+          <button type="button" class="btn" data-act="coach-reset">重來</button>
+          <button type="button" class="btn" data-act="coach-sound" id="c-sound" aria-pressed="${coach.sound}">提示音：${coach.sound ? '開' : '關'}</button>
+        </div>
+        <div class="done-panel" id="c-done" hidden>
+          <p><strong>完成 2 分鐘！</strong>要記到今天的哪一次？</p>
+          <div class="row center">
+            <button type="button" class="btn" data-act="log-am">早上刷牙</button>
+            <button type="button" class="btn btn-primary" data-act="log-pm">睡前刷牙</button>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  const fmtClock = (s) => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  function zoneAt(ms, zones) {
+    let acc = 0;
+    for (let i = 0; i < zones.length; i++) {
+      const len = zones[i].sec * 1000;
+      if (ms < acc + len) return { i, start: acc, len };
+      acc += len;
+    }
+    return { i: zones.length - 1, start: acc - zones[zones.length - 1].sec * 1000, len: zones[zones.length - 1].sec * 1000 };
+  }
+  function beep(freq, dur) {
+    if (!coach.sound) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      coach.audio = coach.audio || new Ctx();
+      const ctx = coach.audio;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur + 0.02);
+    } catch (e) { /* audio unavailable */ }
+  }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* ignore */ } }
+  async function holdScreen() { try { if (navigator.wakeLock) coach.wake = await navigator.wakeLock.request('screen'); } catch (e) { coach.wake = null; } }
+  function releaseScreen() { try { if (coach.wake) coach.wake.release(); } catch (e) { /* ignore */ } coach.wake = null; }
+
+  function showZone(i) {
+    const zones = state.result.coach.zones;
+    const z = zones[i];
+    $$('#view-coach .band').forEach((b) => {
+      const bi = +b.dataset.i;
+      b.classList.toggle('active', bi === i);
+      b.classList.toggle('done', bi < i);
+    });
+    $('#c-label').textContent = z.label;
+    $('#c-fdi').textContent = `FDI 牙位 ${z.fdi}・${z.sec} 秒`;
+    $('#c-tip').textContent = z.tip;
+  }
+  function tick() {
+    const cfg = state.result.coach;
+    const total = cfg.total * 1000;
+    const ms = coach.elapsed + (coach.running ? performance.now() - coach.startedAt : 0);
+    if (ms >= total) { finishCoach(); return; }
+    const z = zoneAt(ms, cfg.zones);
+    if (z.i !== coach.idx) {
+      if (coach.idx >= 0) { beep(880, 0.12); buzz(60); }
+      coach.idx = z.i;
+      showZone(z.i);
+    }
+    const sec = Math.ceil((total - ms) / 1000);
+    if (sec !== coach.lastSec) { coach.lastSec = sec; const t = $('#c-timer'); if (t) t.textContent = fmtClock(sec); }
+    const bar = $('#c-bar');
+    if (bar) bar.style.width = `${Math.min(100, ((ms - z.start) / z.len) * 100).toFixed(1)}%`;
+  }
+  function toggleCoach() {
+    const btn = $('#c-toggle');
+    if (coach.running) {
+      coach.elapsed += performance.now() - coach.startedAt;
+      coach.running = false;
+      clearInterval(coach.timer);
+      releaseScreen();
+      btn.textContent = '繼續';
+      return;
+    }
+    beep(660, 0.08);
+    coach.running = true;
+    coach.startedAt = performance.now();
+    btn.textContent = '暫停';
+    $('#c-done').hidden = true;
+    holdScreen();
+    clearInterval(coach.timer);
+    coach.timer = setInterval(tick, 200);
+    tick();
+  }
+  function stopCoach(rerender) {
+    clearInterval(coach.timer);
+    coach.running = false; coach.elapsed = 0; coach.idx = -1; coach.lastSec = -1;
+    releaseScreen();
+    if (rerender) renderCoach();
+  }
+  function finishCoach() {
+    clearInterval(coach.timer);
+    coach.running = false;
+    releaseScreen();
+    $$('#view-coach .band').forEach((b) => { b.classList.remove('active'); b.classList.add('done'); });
+    $('#c-timer').textContent = '0:00';
+    $('#c-bar').style.width = '100%';
+    $('#c-label').textContent = '刷完了';
+    $('#c-fdi').textContent = '每個區域都走過一遍';
+    $('#c-tip').textContent = '把泡沫吐掉就好，不要大口漱口。';
+    $('#c-toggle').textContent = '再刷一次';
+    coach.elapsed = 0; coach.idx = -1; coach.lastSec = -1;
+    $('#c-done').hidden = false;
+    beep(880, 0.12); setTimeout(() => beep(1175, 0.18), 180); buzz(150);
+  }
+
+  // ------------------------------------------------------------------ track
+  function logToday(id, value) {
+    const k = dkey(new Date());
+    const day = Object.assign({}, state.log[k]);
+    day[id] = value;
+    state.log[k] = day;
+    store.set('log', state.log);
+  }
+  function pmStreak() {
+    let n = 0;
+    let d = new Date();
+    if (!(state.log[dkey(d)] || {}).pm) d = addDays(d, -1);
+    while ((state.log[dkey(d)] || {}).pm) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  function dueText(last, next, verb) {
+    if (!last) return '還沒設定。';
+    const today = addDays(new Date(), 0);
+    const diff = Math.round((next - today) / 86400000);
+    if (diff > 0) return `下次${verb}：${fmtDay(next)}（還有 ${diff} 天）`;
+    if (diff === 0) return `今天該${verb}了。`;
+    return `已超過 ${-diff} 天，該${verb}了。`;
+  }
+
+  function renderTrack() {
+    const r = state.result;
+    const now = new Date();
+    const today = state.log[dkey(now)] || {};
+    const yesterday = state.log[dkey(addDays(now, -1))] || {};
+    const streak = pmStreak();
+    const totalPm = Object.keys(state.log).filter((k) => state.log[k].pm).length;
+    const hasLog = Object.keys(state.log).length > 0;
+    let msg;
+    if (today.pm) msg = '今晚完成了。明天繼續。';
+    else if (streak > 0) msg = `已經連續 ${streak} 天，今晚睡前別忘了。`;
+    else if (hasLog && !yesterday.pm) msg = '昨天漏了沒關係，今晚別連漏兩次。';
+    else msg = '從今晚開始：睡前那次是一天中最重要的。';
+
+    const ids = r.checklist.map((c) => c.id);
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = addDays(now, -i);
+      const rec = state.log[dkey(d)] || {};
+      const done = ids.filter((id) => rec[id]).length;
+      const ratio = ids.length ? done / ids.length : 0;
+      const l = ratio === 0 ? 0 : ratio < 0.5 ? 1 : ratio < 1 ? 2 : 3;
+      days.push(`<span class="day${i === 0 ? ' today' : ''}" data-l="${l}" title="${fmtDay(d)}：${done}/${ids.length}"></span>`);
+    }
+    const brushLast = parseDay(state.dates.brush);
+    const visitLast = parseDay(state.dates.visit);
+    $('#view-track').innerHTML = `
+      <header class="plan-head">
+        <p class="eyebrow">${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日・星期${WEEK[now.getDay()]}</p>
+        <h1>今天</h1>
+        ${state.isExample ? '<p class="muted small">清單來自範例計畫；完成自己的評估後會換成你的版本。</p>' : ''}
+      </header>
+      <section class="card" aria-labelledby="h-today">
+        <h2 id="h-today">今天的清單</h2>
+        <div class="checks">${r.checklist.map((c) => `
+          <button type="button" class="check" data-act="toggle" data-id="${c.id}" aria-pressed="${!!today[c.id]}">
+            <span class="box" aria-hidden="true">${today[c.id] ? '✓' : ''}</span>
+            <span>${esc(c.label)}</span>
+            ${c.key ? '<span class="key">最重要</span>' : '<span></span>'}
+          </button>`).join('')}</div>
+      </section>
+      <section class="card" aria-labelledby="h-streak">
+        <h2 id="h-streak">睡前刷牙</h2>
+        <div class="stat"><b>${streak}</b><span>天連續</span><span class="muted small">・累計 ${totalPm} / 66 天</span></div>
+        <p>${esc(msg)}</p>
+        <div class="days" role="img" aria-label="最近 14 天的完成度">${days.join('')}</div>
+        <div class="days-axis"><span>${fmtDay(addDays(now, -13))}</span><span>今天</span></div>
+        <p class="legend"><span><i style="background: var(--surface-2)"></i>沒做</span><span><i style="background: var(--accent-soft)"></i>一部分</span><span><i style="background: var(--accent); opacity: .55"></i>大部分</span><span><i style="background: var(--accent)"></i>全部</span></p>
+        <p class="muted small">新習慣平均約 66 天變成自動（Lally 2010）。漏一天不會前功盡棄，別連漏兩次就好。</p>
+      </section>
+      <section class="card" aria-labelledby="h-dates">
+        <h2 id="h-dates">定期提醒</h2>
+        <div class="field"><label for="d-brush">上次換牙刷（或刷頭）</label>
+          <input id="d-brush" type="date" value="${esc(state.dates.brush || '')}" data-date="brush">
+          <p class="hint" id="d-brush-next">${esc(dueText(brushLast, brushLast ? addDays(brushLast, 90) : null, '換牙刷'))}</p></div>
+        <div class="field"><label for="d-visit">上次看牙或洗牙</label>
+          <input id="d-visit" type="date" value="${esc(state.dates.visit || '')}" data-date="visit">
+          <p class="hint" id="d-visit-next">${esc(dueText(visitLast, visitLast ? addMonths(visitLast, r.visit.months) : null, '回診'))}</p></div>
+        <p class="muted small">回診以每 ${r.visit.months} 個月估算（${esc(r.visit.label)}）；牙醫給你的間隔優先。</p>
+      </section>
+      <section class="card duo" aria-labelledby="h-duo">
+        <h2 id="h-duo">雙人模式（規劃中）</h2>
+        <p>和另一半一起打卡、互相提醒睡前刷牙。只分享「有沒有完成」，不分享健康答案。</p>
+        <p class="muted small">正式版：邀請碼配對、晚安提醒、每週一起回顧。</p>
+      </section>
+      <div class="row" id="clear-row">
+        <button type="button" class="btn" data-act="clear-ask">清除這台裝置上的資料</button>
+      </div>`;
+  }
+
+  // ------------------------------------------------------------------ routing & events
+  const VIEWS = ['plan', 'assess', 'coach', 'track'];
+  function route() {
+    const want = (location.hash || '').replace('#', '');
+    const view = VIEWS.includes(want) ? want : 'plan';
+    if (view !== 'coach' && coach.running) stopCoach(false);
+    VIEWS.forEach((v) => { $('#view-' + v).hidden = v !== view; });
+    $$('.tab').forEach((t) => t.setAttribute('aria-current', t.dataset.view === view ? 'page' : 'false'));
+    if (view === 'plan') renderPlan();
+    if (view === 'assess') renderAssess();
+    if (view === 'coach') renderCoach();
+    if (view === 'track') renderTrack();
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', (e) => {
+    const ex = e.target.closest('[data-example]');
+    if (ex) { useExample(ex.dataset.example); saveProfile(); compute(); renderPlan(); return; }
+    const a = e.target.closest('[data-act]');
+    if (!a) return;
+    switch (a.dataset.act) {
+      case 'start': startDraft(false); break;
+      case 'redo': startDraft(true); break;
+      case 'next': nextStep(); break;
+      case 'prev': prevStep(); break;
+      case 'cv-apply': {
+        const v = a.dataset.value;
+        const input = $$('#assess-form input[value="' + v + '"]').find((x) => x.name && x.type === 'radio');
+        if (input) { input.checked = true; input.dispatchEvent(new Event('change', { bubbles: true })); }
+        break;
+      }
+      case 'coach-toggle': toggleCoach(); break;
+      case 'coach-reset': stopCoach(true); break;
+      case 'coach-sound':
+        coach.sound = !coach.sound; store.set('sound', coach.sound);
+        a.setAttribute('aria-pressed', String(coach.sound)); a.textContent = `提示音：${coach.sound ? '開' : '關'}`;
+        break;
+      case 'log-am': case 'log-pm': {
+        logToday(a.dataset.act === 'log-am' ? 'am' : 'pm', true);
+        $('#c-done').innerHTML = `<p><strong>已記錄：${a.dataset.act === 'log-am' ? '早上刷牙' : '睡前刷牙'}。</strong> <a href="#track">看今天的紀錄</a></p>`;
+        break;
+      }
+      case 'toggle': {
+        const id = a.dataset.id;
+        const on = a.getAttribute('aria-pressed') !== 'true';
+        logToday(id, on);
+        renderTrack();
+        const again = $(`.check[data-id="${id}"]`);
+        if (again) again.focus();
+        break;
+      }
+      case 'clear-ask':
+        $('#clear-row').innerHTML = '<p class="small">確定清除這台裝置上的評估、紀錄與日期？</p><button type="button" class="btn btn-primary" data-act="clear-yes">清除</button><button type="button" class="btn" data-act="clear-no">取消</button>';
+        break;
+      case 'clear-yes':
+        store.clear();
+        state.log = {}; state.dates = {}; state.draft = null;
+        useExample('office'); compute();
+        location.hash = '#plan';
+        route();
+        break;
+      case 'clear-no': renderTrack(); break;
+      default: break;
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.dataset && e.target.dataset.date) {
+      state.dates[e.target.dataset.date] = e.target.value;
+      store.set('dates', state.dates);
+      renderTrack();
+      return;
+    }
+    if (e.target.id === 'cv-compound') { updateConverter(); return; }
+    onFormInput(e);
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'cv-pct') { updateConverter(); return; }
+    if (e.target.type === 'number' && e.target.closest && e.target.closest('#assess-form')) onFormInput(e);
+  });
+  window.addEventListener('hashchange', route);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && coach.running) holdScreen();
+  });
+
+  load();
+  route();
+})();
+</script>
+</body>
+</html>

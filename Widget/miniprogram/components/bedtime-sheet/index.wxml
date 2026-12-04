@@ -1,0 +1,28 @@
+<block wx:if="{{show}}">
+  <view class="scrim" catchtouchmove="noop"></view>
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <block wx:if="{{step === 'water'}}">
+      <view class="t-title-large">到睡着前，只喝白开水？</view>
+      <view class="gap-24"></view>
+      <button class="btn btn-filled block" hover-class="pressed" bindtap="onWaterYes">好，只喝白开水</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" bindtap="onWaterMaybe">可能还会吃点东西</button>
+    </block>
+    <block wx:elif="{{step === 'eat'}}">
+      <!-- 第六轮（docs/11）：不再用「没关系」开头——刷完牙最好就不再吃；真的要吃，吃完先漱口、睡前再刷一次（NHC26-3、NHC26-1） -->
+      <view class="t-title-large">那就吃完再刷一次</view>
+      <view class="gap-8"></view>
+      <view class="t-body-large">晚上刷完牙，最好就不再吃东西了。真要吃的话，吃完先漱口，睡前再刷一次牙。</view>
+      <view class="gap-16"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" bindtap="onClose">知道了</button>
+    </block>
+    <block wx:else>
+      <view class="t-title-large">今晚会熬夜吗？</view>
+      <view class="gap-24"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" bindtap="onLateYes">会</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" bindtap="onLateNo">不会</button>
+    </block>
+  </view>
+</block>

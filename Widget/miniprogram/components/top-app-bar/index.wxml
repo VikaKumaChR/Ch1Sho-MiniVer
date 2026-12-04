@@ -1,0 +1,10 @@
+<view class="tab-top" style="padding-top: {{statusH}}px;">
+  <view class="bar {{back ? 'with-back' : ''}}" style="padding-right: {{padRight}}px;">
+    <view wx:if="{{back}}" class="icon-btn back" hover-class="icon-btn-pressed" bindtap="onBack" aria-role="button" aria-label="返回">
+      <view class="ms ms-arrow_back"></view>
+    </view>
+    <text class="t-title-large title">{{title}}</text>
+    <slot></slot>
+  </view>
+  <slot name="below"></slot>
+</view>

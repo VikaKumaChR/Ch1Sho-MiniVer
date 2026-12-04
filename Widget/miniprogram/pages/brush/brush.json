@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "刷牙",
+  "usingComponents": {
+    "top-app-bar": "/components/top-app-bar/index",
+    "tk-snackbar": "/components/snackbar/index",
+    "backfill-sheet": "/components/backfill-sheet/index",
+    "bedtime-sheet": "/components/bedtime-sheet/index",
+    "water-bg": "/components/water-bg/index"
+  }
+}

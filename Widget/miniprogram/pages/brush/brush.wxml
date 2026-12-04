@@ -1,0 +1,88 @@
+<view class="tk-root has-water {{themeClass}} brush">
+  <!-- 一周的进度只在背景的水波（这一页静止，不和计时环的波浪抢） -->
+  <water-bg level="{{weekLevel}}" full="{{weekFull}}" animated="{{false}}" />
+  <view class="tk-layer brush-layer">
+  <top-app-bar title="{{title}}" back="{{from !== 'oobe'}}" />
+  <view class="gap-16"></view>
+  <!-- M3 Expressive 圆形波浪进度（utils/wave.js，画在 canvas 上）；结束后只留勾，不再加完成提示 -->
+  <view class="timer">
+    <canvas type="2d" id="timer" class="timer-canvas"></canvas>
+    <view class="timer-center">
+      <block wx:if="{{phase === 'countdown'}}">
+        <text class="t-title-medium c-variant">准备好牙刷</text>
+        <text class="t-display-large">{{countdown}}</text>
+      </block>
+      <view wx:elif="{{phase === 'done' && result.ok}}" class="ms ms-48 ms-check c-primary"></view>
+      <block wx:else>
+        <text class="t-display-large">{{remainText}}</text>
+        <text wx:if="{{phase === 'running' || phase === 'paused'}}" class="t-title-medium c-primary">换到{{zone}}</text>
+        <text wx:elif="{{phase === 'done'}}" class="t-title-medium">已经很棒了！</text>
+      </block>
+    </view>
+  </view>
+  <view class="gap-16"></view>
+
+  <!-- 提前结束：提示放在计时器正下方；留下来的「你知道吗」在它下面（第五轮 Q6 B） -->
+  <view wx:if="{{phase === 'done' && !result.ok}}" class="center reveal early">
+    <view class="t-body-large">没满两分钟的这次先不算进打卡。</view>
+  </view>
+  <!-- 你知道吗：前几轮已经解锁的段落直接显示（第五轮 Q7 B），这一轮的那一段接在后面随计时逐字浮现；满两分钟才算解锁（docs/09） -->
+  <view wx:if="{{dyk && (phase === 'running' || phase === 'paused' || phase === 'done')}}" class="dyk" aria-live="polite">
+    <text class="t-label-large c-primary">你知道吗</text>
+    <view class="t-title-medium dyk-q">{{dyk.question}}</view>
+    <view wx:if="{{dyk.prevText || dyk.chars.length}}" class="t-body-large dyk-text"><text wx:if="{{dyk.prevText}}">{{dyk.prevText}}</text><text wx:for="{{dyk.chars}}" wx:key="index" class="ch {{index < revealN ? 'ch-on' : ''}}">{{item}}</text><text wx:if="{{phase === 'done' && !result.ok && dyk.chars.length}}">……</text></view>
+    <view wx:if="{{dyk.tipChars.length}}" class="t-body-medium dyk-tip {{revealN > dyk.chars.length ? 'ch-on' : 'ch'}}"><text class="c-primary">今天可以试试：</text><text wx:for="{{dyk.tipChars}}" wx:key="index" class="ch {{index + dyk.chars.length < revealN ? 'ch-on' : ''}}">{{item}}</text></view>
+  </view>
+
+  <view class="actions">
+    <block wx:if="{{phase === 'ready'}}">
+      <button class="btn btn-filled block" hover-class="pressed" bindtap="onStart">开始两分钟</button>
+      <view class="gap-8"></view>
+      <button wx:if="{{canBackfill}}" class="btn btn-text block" hover-class="pressed" bindtap="openBackfill">我已经刷过了</button>
+      <button wx:if="{{from === 'oobe'}}" class="btn btn-text block" hover-class="pressed" bindtap="onContinueOobe">稍后再刷，先继续</button>
+    </block>
+    <block wx:if="{{phase === 'running'}}">
+      <button class="btn btn-tonal block" hover-class="pressed" bindtap="onPause">暂停</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" bindtap="onStopEarly">这次先到这</button>
+    </block>
+    <block wx:if="{{phase === 'paused'}}">
+      <button class="btn btn-filled block" hover-class="pressed" bindtap="onResume">继续</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" bindtap="onStopEarly">这次先到这</button>
+    </block>
+    <block wx:if="{{phase === 'done'}}">
+      <block wx:if="{{from === 'oobe'}}">
+        <button class="btn btn-filled block" hover-class="pressed" bindtap="onContinueOobe">继续</button>
+      </block>
+      <block wx:else>
+        <button wx:if="{{slot}}" class="btn btn-filled block" hover-class="pressed" bindtap="onRemindTomorrow">明天这个时间提醒我</button>
+        <view class="gap-8"></view>
+        <button class="btn {{slot ? 'btn-text' : 'btn-filled'}} block" hover-class="pressed" bindtap="leave">{{slot ? '不用了，回到今天' : '回到今天'}}</button>
+      </block>
+    </block>
+  </view>
+
+  </view>
+
+  <!-- 早上补问昨晚 -->
+  <block wx:if="{{showRecall}}">
+    <view class="scrim"></view>
+    <view class="sheet">
+      <view class="sheet-handle"></view>
+      <view class="t-title-large">先记一下昨晚</view>
+      <view class="gap-8"></view>
+      <view class="t-body-large">昨晚刷完最后一次牙后，只喝了白开水吗？</view>
+      <view class="gap-16"></view>
+      <button class="btn btn-filled block" hover-class="pressed" data-v="water_only" bindtap="onRecall">是，只喝了白开水</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" data-v="other" bindtap="onRecall">吃了或喝了别的</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" data-v="unknown" bindtap="onRecall">记不清了</button>
+    </view>
+  </block>
+
+  <backfill-sheet id="backfill" show="{{showBackfill}}" label="{{backfillLabel}}" bind:confirm="onBackfillConfirm" bind:cancel="closeBackfill" />
+  <bedtime-sheet id="bedtime" show="{{showBedtime}}" step="{{bedStep}}" bind:water="onWater" bind:late="onLate" bind:close="closeBedtime" />
+  <tk-snackbar id="snack" />
+</view>

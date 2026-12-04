@@ -1,0 +1,24 @@
+/* MD3 basic dialog（dialog token v0_192）：surface-container-high、圆角 28、标题 headline-small、
+   内文 body-medium on-surface-variant、动作是靠右的 text button、elevation 3；宽 280～560 */
+.dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 10003;
+  box-sizing: border-box;
+  width: calc(100% - 48px);
+  min-width: 280px;
+  max-width: 560px;
+  padding: 24px;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-level3);
+  transform: translate(-50%, -50%);
+  animation: dialog-in var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+.scrim { z-index: 10002; }
+.headline { color: var(--md-sys-color-on-surface); }
+.supporting { margin-top: 16px; color: var(--md-sys-color-on-surface-variant); }
+.actions { display: flex; justify-content: flex-end; margin-top: 24px; }
+.actions .btn + .btn { margin-left: 8px; }
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%); } }

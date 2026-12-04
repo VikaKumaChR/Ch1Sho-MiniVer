@@ -1,0 +1,26 @@
+.month { margin: 0 -12px 4px 0; }
+.month-label { color: var(--md-sys-color-on-surface-variant); }
+.grid { display: flex; flex-wrap: wrap; }
+.cell { display: flex; flex-direction: column; align-items: center; width: 14.2857%; box-sizing: border-box; padding: 4px 0; }
+/* 星期：MD3 date picker weekdays label（body-large、on-surface） */
+.head { height: 40px; line-height: 40px; text-align: center; color: var(--md-sys-color-on-surface); }
+/* 日期：MD3 date picker（date-picker-modal token v0_192）40×40 全圆角，字 body-large */
+.date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-on-surface);
+}
+/* 实心标记：那天的状态色（MCU primary）＋ on-primary 字，像 MD3 的选中日期；不描边、不半透明、不加点 */
+.date-fill { background: var(--tk-day-fill); color: var(--tk-day-on); }
+/* 今天（还没有标记）：MD3 date picker 的 today——1dp primary 外框＋primary 字（DatePickerModalTokens：DateTodayContainerOutlineWidth 1dp、
+   DateTodayContainerOutlineColor／DateTodayLabelTextColor primary；第四轮 Q10 你选了加外框）。已经有实心标记时照 MD3 选中日期，不再加框 */
+.date-today { box-sizing: border-box; border: 1px solid var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
+.date-off { opacity: 0.38; }
+.line { padding: 6px 0; }
+.mark { margin-right: 16px; }
+.edit { margin-top: 8px; }
+.diet-note { margin-top: 4px; }

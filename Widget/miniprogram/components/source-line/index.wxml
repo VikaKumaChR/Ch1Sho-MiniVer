@@ -1,0 +1,26 @@
+<view wx:if="{{text}}" class="src src-line" hover-class="src-line-pressed" catchtap="onOpen" aria-role="button">
+  <text>{{text}}</text>
+  <view class="ms ms-18 ms-chevron_right"></view>
+</view>
+
+<block wx:if="{{open}}">
+  <view class="scrim" catchtap="onClose" catchtouchmove="noop"></view>
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="t-title-large">来源</view>
+    <view class="gap-8"></view>
+    <view wx:for="{{groups}}" wx:key="key" class="src-group">
+      <view class="t-title-small">{{item.org}} · {{item.year}} · {{item.region}}</view>
+      <view class="t-body-medium c-variant">{{item.doc}}</view>
+      <view wx:for="{{item.items}}" wx:for-item="it" wx:key="id" class="t-body-medium src-item">
+        <text class="c-variant">{{it.part}}：</text>{{it.summary}}
+      </view>
+      <button class="btn btn-text with-icon copy" hover-class="pressed" data-url="{{item.url}}" catchtap="onCopy">
+        <view class="ms ms-content_copy"></view><text class="lbl">复制链接</text>
+      </button>
+    </view>
+    <view wx:if="{{note}}" class="t-body-small c-variant">{{note}}</view>
+    <view class="gap-16"></view>
+    <button class="btn btn-tonal block" hover-class="pressed" catchtap="onClose">关闭</button>
+  </view>
+</block>

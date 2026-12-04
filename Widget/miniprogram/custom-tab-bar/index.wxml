@@ -1,0 +1,16 @@
+<view class="nav {{themeClass}}">
+  <view wx:for="{{items}}" wx:key="key" class="dest {{selected === index ? 'dest-on bump-' + bump : ''}}" data-i="{{index}}" bindtap="go" aria-role="tab" aria-label="{{item.text}}">
+    <view class="pill">
+      <!-- MD3：选中时指示条从图示中心沿水平一个轴展开 -->
+      <view class="indicator"></view>
+      <!-- 牙齿＝今天的进度（0～3 轮，由下往上填色）；填色留给进度，选中改用 semibold（MD3 的替代做法） -->
+      <view wx:if="{{item.key === 'home'}}" class="tooth">
+        <view class="ms {{selected === index ? 'ms-dentistry-strong' : 'ms-dentistry'}}"></view>
+        <view class="tooth-fill tooth-fill-{{tooth}}"><view class="ms {{selected === index ? 'ms-dentistry-strong-fill' : 'ms-dentistry-fill'}}"></view></view>
+      </view>
+      <view wx:elif="{{item.key === 'calendar'}}" class="ms {{selected === index ? 'ms-calendar_month-fill' : 'ms-calendar_month'}}"></view>
+      <view wx:else class="ms {{selected === index ? 'ms-person-fill' : 'ms-person'}}"></view>
+    </view>
+    <text class="label">{{item.text}}</text>
+  </view>
+</view>

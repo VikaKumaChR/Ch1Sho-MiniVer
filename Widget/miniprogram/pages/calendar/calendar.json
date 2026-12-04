@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "日历",
+  "usingComponents": {
+    "top-app-bar": "/components/top-app-bar/index",
+    "water-bg": "/components/water-bg/index",
+    "tooth-planet": "/components/tooth-planet/index"
+  }
+}

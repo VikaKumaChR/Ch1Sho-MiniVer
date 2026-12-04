@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "卡册",
+  "usingComponents": {
+    "top-app-bar": "/components/top-app-bar/index",
+    "source-line": "/components/source-line/index",
+    "water-bg": "/components/water-bg/index"
+  }
+}

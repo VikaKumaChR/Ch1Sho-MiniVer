@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>齿守 · 浏览器预览版</title>
+<style>
+  /* 展示用的外框（手机、状态栏、胶囊按钮、展示控制面板）；小程序本身的样式由 bundle.js 注入 */
+  /* body 不设固定高度：上下排时内容比窗口高，固定高度＋置中会把手机顶端推到窗口外面、卷不回来 */
+  html, body { margin: 0; }
+  body {
+    display: flex; align-items: center; justify-content: center; gap: 40px;
+    min-height: 100vh; box-sizing: border-box; padding: 20px;
+    background: #ece7e2; color: #2b2622;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  }
+  .wxp-stage { width: calc(406px * var(--scale, 1)); height: calc(860px * var(--scale, 1)); flex: none; }
+  .wxp-phone {
+    width: 406px; height: 860px; box-sizing: border-box; padding: 8px; border-radius: 56px;
+    background: #1d1b1a; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    transform: scale(var(--scale, 1)); transform-origin: top left;
+  }
+  .wxp-screen {
+    position: relative; width: 390px; height: 844px; border-radius: 48px; background: #fff8f5;
+    /* clip 而不是只有 hidden：hidden 的元素还是能被 scrollIntoView、聚焦卷动，
+       屏幕本身被卷动的话，状态栏和整页会一起往上跑（小程序的捲动只发生在页面里） */
+    overflow: hidden; overflow: clip;
+    transform: translateZ(0); /* 让小程序里的 position: fixed 以手机屏幕为准 */
+    --sab: 34px; --sat: 47px; --wxvh: 8.44px; --wxvw: 3.9px; --wxrpx: 0.52px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wx-page { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+  .wx-page::-webkit-scrollbar { display: none; }
+  [data-wxc] { display: contents; }
+  /* 微信里 button 的预设样式在浏览器里要先清掉，小程序的 app.wxss 才会照原样生效 */
+  .wxp-screen button { font: inherit; color: inherit; border: none; background: none; padding: 0; margin: 0; line-height: inherit; cursor: pointer; }
+  .wxp-screen img { display: inline-block; object-fit: contain; }
+  .wxp-screen canvas { display: block; }
+  .wxp-screen .wx-picker { cursor: pointer; }
+  /* 时间选择器（仿微信原生 picker 的底部面板，runtime.js 产生） */
+  .wxp-pk { position: absolute; inset: 0; z-index: 1500; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wxp-pk-mask { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 0.2s; }
+  .wxp-pk-sheet { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: var(--sab); background: #fff; border-radius: 12px 12px 0 0; transform: translateY(100%); transition: transform 0.25s ease; }
+  .wxp-pk.on .wxp-pk-mask { opacity: 1; }
+  .wxp-pk.on .wxp-pk-sheet { transform: none; }
+  .wxp-pk-bar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; font-size: 17px; }
+  .wxp-pk-cancel { padding: 8px 4px; color: rgba(0, 0, 0, 0.9); cursor: pointer; }
+  .wxp-pk-ok { padding: 7px 18px; border-radius: 6px; background: #07c160; color: #fff; font-weight: 500; cursor: pointer; }
+  .wxp-pk-body { position: relative; display: flex; justify-content: center; gap: 24px; height: 238px; padding: 0 24px 8px; }
+  .wxp-pk-col {
+    position: relative; flex: 1; max-width: 120px; height: 238px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none;
+    text-align: center; font-size: 19px; color: #111; font-variant-numeric: tabular-nums;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 38%, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 38%, #000 62%, transparent);
+  }
+  .wxp-pk-col::-webkit-scrollbar { display: none; }
+  .wxp-pk-item { height: 34px; line-height: 34px; scroll-snap-align: center; cursor: pointer; }
+  .wxp-pk-pad { height: 102px; }
+  .wxp-pk-band { position: absolute; left: 24px; right: 24px; top: 102px; height: 34px; border-radius: 8px; background: rgba(0, 0, 0, 0.05); pointer-events: none; }
+  /* 状态栏、胶囊按钮、底部横条（盖在最上层，不接收点击） */
+  .wxp-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2000; }
+  .wxp-statusbar { position: absolute; top: 0; left: 0; right: 0; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0 42px; box-sizing: border-box; font: 600 16px/1 system-ui, sans-serif; color: #111; }
+  .wxp-battery { width: 25px; height: 12px; border: 1.5px solid #111; border-radius: 4px; position: relative; opacity: 0.9; }
+  .wxp-battery::after { content: ''; position: absolute; inset: 1.5px; right: 6px; background: #111; border-radius: 1.5px; }
+  .wxp-notch { position: absolute; top: 10px; left: 50%; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #111; }
+  .wxp-capsule { position: absolute; left: 281px; top: 51px; width: 87px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 0.5px solid rgba(0, 0, 0, 0.14); background: rgba(255, 255, 255, 0.72); display: flex; align-items: center; justify-content: space-around; padding: 0 10px; }
+  .wxp-capsule .wxp-dots { display: flex; gap: 3px; }
+  .wxp-capsule .wxp-dots i { width: 5px; height: 5px; border-radius: 50%; background: #111; }
+  .wxp-capsule .wxp-sep { width: 0.5px; height: 18px; background: rgba(0, 0, 0, 0.18); }
+  .wxp-capsule .wxp-ring { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #111; box-sizing: border-box; position: relative; }
+  .wxp-capsule .wxp-ring::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: #111; }
+  .wxp-homebar { position: absolute; bottom: 9px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #111; }
+  /* 展示控制面板（不属于小程序） */
+  .wxp-panel { width: 300px; flex: none; }
+  /* 窗口太窄放不下并排：手机在上、面板在下，手机仍整支看得到 */
+  body.wxp-stacked { flex-direction: column; gap: 28px; }
+  body.wxp-stacked .wxp-panel { width: min(300px, 100%); }
+  .wxp-panel h1 { font-size: 22px; margin: 0 0 4px; }
+  .wxp-panel p { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: #6b625b; }
+  .wxp-panel h2 { font-size: 14px; margin: 18px 0 8px; color: #4a423c; }
+  .wxp-panel .wxp-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wxp-panel button { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid #cfc5bd; background: #fff; cursor: pointer; }
+  .wxp-panel button:hover:enabled { border-color: #87521b; }
+  .wxp-panel button:disabled { opacity: 0.45; cursor: default; }
+  .wxp-panel button.on { background: #87521b; color: #fff; border-color: #87521b; }
+  .wxp-panel .wxp-meta { font-size: 12px; color: #8a8079; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="wxp-stage" id="wxp-stage">
+    <div class="wxp-phone">
+      <div class="wxp-screen" id="wxp-screen">
+        <div class="wxp-overlay" id="wxp-overlay">
+          <div class="wxp-notch"></div>
+          <div class="wxp-statusbar"><span id="clock">9:41</span><span class="wxp-battery"></span></div>
+          <div class="wxp-capsule"><span class="wxp-dots"><i></i><i></i><i></i></span><span class="wxp-sep"></span><span class="wxp-ring"></span></div>
+          <div class="wxp-homebar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="wxp-panel">
+    <h1>齿守 · 浏览器预览版</h1>
+    <p>微信小程序的浏览器预览版，只用来展示。直接跑小程序的原始码；资料只存在这个浏览器里。提醒（订阅消息）在浏览器里不能用。</p>
+
+    <h2>重新开始</h2>
+    <div class="wxp-btns">
+      <button id="reset">从开场开始（清除资料）</button>
+      <button id="demo">载入示范资料</button>
+    </div>
+    <p style="margin-top:8px">示范资料：已经完成开场、这一周已经有刷牙和甜饮甜食的记录；今天只刷了早上那次。</p>
+    <div class="wxp-btns">
+      <button data-opening="a">从开场 A 开始（盘子）</button>
+      <button data-opening="b">从开场 B 开始（尼安德特人）</button>
+    </div>
+    <p style="margin-top:8px">开场平常是随机抽 A 或 B；这两个按钮指定其中一个（一样会清除资料）。</p>
+
+    <h2>模拟时间（看早上、午间、睡前、熬夜的样子）</h2>
+    <div class="wxp-btns" id="times">
+      <button data-t="">真实时间</button>
+      <button data-t="7:40">早上 07:40</button>
+      <button data-t="12:30">中午 12:30</button>
+      <button data-t="16:30">下午 16:30</button>
+      <button data-t="22:00">睡前 22:00</button>
+      <button data-t="0:30">熬夜 00:30</button>
+    </div>
+
+    <h2>刷牙计时</h2>
+    <div class="wxp-btns">
+      <button id="ff" disabled>快转 30 秒</button>
+    </div>
+    <p style="margin-top:8px">计时进行中才能按；展示时不用真的等满两分钟。</p>
+
+    <div class="wxp-meta" id="meta"></div>
+  </aside>
+
+  <script src="bundle.js"></script>
+  <script src="runtime.js"></script>
+  <script>
+    (function () {
+      var stage = document.getElementById('wxp-stage');
+      // 手机框缩放：先试并排（手机 + 面板），手机会小于 0.55 倍才改成上下排；两种都让整支手机留在窗口里
+      function fit() {
+        var W = document.documentElement.clientWidth, H = window.innerHeight;
+        var side = Math.min(1, (H - 40) / 860, (W - 40 - 40 - 300) / 406);
+        var stacked = side < 0.55;
+        var k = stacked ? Math.min(1, (H - 40) / 860, (W - 40) / 406) : side;
+        document.body.classList.toggle('wxp-stacked', stacked);
+        stage.style.setProperty('--scale', k);
+        stage.querySelector('.wxp-phone').style.setProperty('--scale', k);
+        if (window.WXP) WXP.setScale(k);
+        return k;
+      }
+      var k = fit();
+      window.addEventListener('resize', fit);
+      // 不支援 overflow: clip 的浏览器：屏幕被卷动就拉回来
+      var screenEl = document.getElementById('wxp-screen');
+      screenEl.addEventListener('scroll', function () { screenEl.scrollTop = 0; screenEl.scrollLeft = 0; });
+
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      function tick() {
+        var d = new Date(Date.now());
+        document.getElementById('clock').textContent = d.getHours() + ':' + pad(d.getMinutes());
+      }
+      setInterval(tick, 1000);
+
+      WXP.start({ screen: document.getElementById('wxp-screen'), overlay: document.getElementById('wxp-overlay'), scale: k });
+      tick();
+      document.getElementById('meta').textContent = '程序包：' + new Date(WXP.bundle.builtAt).toLocaleString() + ' 产生（node build.js）'
+        + (WXP.persistent ? '' : '。这个浏览器不让网页存资料：关掉网页，记录就没了。');
+
+      // ---------- 展示控制 ----------
+      // 资料用小程序自己的 wx 存储（runtime.js：localStorage，不能用时改存记忆体）；改完资料就重新启动小程序，不必重新整理网页
+      // 模拟时间存在 sessionStorage（重新整理网页后还在）；浏览器不给用就只在这次有效
+      var session = {
+        get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+        set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* 不能存就算了 */ } },
+        remove: function (k) { try { sessionStorage.removeItem(k); } catch (e) { /* 同上 */ } },
+      };
+      var clockNow = session.get('tkpreview-clock') || '';
+      function restartFresh(opening) {
+        wx.clearStorageSync();
+        // 开场进度里先放好要用的版本（pages/oobe 读到就不再随机抽，跟 tools/e2e.js 的 E2E_OPENING 一样）
+        if (opening) wx.setStorageSync('tk.v1.oobe', { opening: opening });
+        session.remove('tkpreview-clock');
+        clockNow = '';
+        WXP.restart();
+        applyClock('');
+      }
+      document.getElementById('reset').onclick = function () { restartFresh(''); };
+      document.querySelectorAll('[data-opening]').forEach(function (b) {
+        b.onclick = function () { restartFresh(b.getAttribute('data-opening')); };
+      });
+
+      // 示范资料：照小程序的资料结构（utils/records.js），一天从起床前两小时（05:30）开始算
+      function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function at(d, h, m) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime(); }
+      document.getElementById('demo').onclick = function () {
+        wx.clearStorageSync();
+        var now = new Date();
+        if (now.getHours() * 60 + now.getMinutes() < 330) now.setDate(now.getDate() - 1);
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var start = new Date(today); start.setDate(start.getDate() - 6);
+        var days = {}, nights = {}, sugar = {};
+        for (var i = 0; i <= 6; i++) {
+          var d = new Date(start); d.setDate(start.getDate() + i);
+          var key = dayKey(d);
+          // 今天只有早上 07:10 刷过（比「早上 07:40」的模拟时间早），今天的甜饮甜食留给展示时现场记
+          var b = [{ at: at(d, 7, i < 6 ? 45 : 10), sec: 130, ok: true, manual: false, backfill: false, stage: 'morning' }];
+          if (i < 6) {
+            if (i % 3 !== 1) b.push({ at: at(d, 12, 40), sec: 125, ok: true, manual: false, backfill: false, stage: 'midday' });
+            b.push({ at: at(d, 22, 30), sec: 128, ok: true, manual: false, backfill: false, stage: 'bedtime' });
+            nights[key] = i === 2 ? { intake: 'other', source: 'bedtime', at: at(d, 22, 33) } : { intake: 'water_only', source: 'bedtime', at: at(d, 22, 33) };
+          }
+          days[key] = { v: 2, brushes: b };
+          if (i === 1) sugar[key] = [{ t: 'drink', at: at(d, 15, 0) }, { t: 'drink', at: at(d, 17, 30) }, { t: 'sweet', at: at(d, 16, 0) }];
+          if (i === 4) sugar[key] = [{ t: 'sweet', at: at(d, 15, 20) }];
+        }
+        var consent = { questionnaire: true, age14: true, at: Date.now() };
+        var set = function (k, v) { wx.setStorageSync('tk.v1.' + k, v); };
+        set('schema', 2);
+        set('profile', { startKey: dayKey(start), wake: '07:30', bed: '23:30', deck: 2, consent: consent });
+        set('oobe', { node: 'DONE', qIndex: 0, done: true, answers: {}, consent: consent, opening: 'a' });
+        set('assessment', { answers: { S1: 1, S2: 1, S3: 0, N1: 0, C1: 0, C2: 1, C3: 0, R1: 1, Y1: 2 }, at: Date.now() });
+        set('days', days);
+        set('nights', nights);
+        set('sugar', sugar);
+        set('sugarIntro', Date.now());
+        set('randomSince', dayKey(start));
+        set('h1Checked', true);
+        WXP.restart();
+        applyClock(clockNow);
+      };
+
+      // 模拟时间：用小程序开发版就有的 getApp().setClockForTest（app.js）
+      var timeBtns = document.querySelectorAll('#times button');
+      function mark(t) { timeBtns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); }); }
+      function applyClock(t) {
+        var app = getApp();
+        if (!app || !app.setClockForTest) return;
+        if (!t) app.setClockForTest();
+        else {
+          var hm = t.split(':');
+          app.setClockForTest(Number(hm[0]), Number(hm[1]));
+        }
+        mark(t);
+        tick();
+      }
+      timeBtns.forEach(function (b) {
+        b.onclick = function () {
+          clockNow = b.getAttribute('data-t');
+          session.set('tkpreview-clock', clockNow);
+          applyClock(clockNow);
+          var p = WXP.top();
+          if (p && p.onShow) p.onShow(); // 首页、日历、我的：照新的时间重新整理
+        };
+      });
+      applyClock(clockNow);
+
+      // 刷牙计时快转：只把计时页「已经过的时间」往前推（brush.js 的 runningSince／accum），不动时钟
+      var ff = document.getElementById('ff');
+      function brushPage() {
+        var p = WXP.top();
+        return p && p.route === 'pages/brush/brush' && (p.data.phase === 'running' || p.data.phase === 'paused') ? p : null;
+      }
+      setInterval(function () { ff.disabled = !brushPage(); }, 400);
+      ff.onclick = function () {
+        var p = brushPage();
+        if (!p) return;
+        if (p.runningSince) p.runningSince -= 30000;
+        else p.accum = (p.accum || 0) + 30;
+        p.tick();
+      };
+    })();
+  </script>
+</body>
+</html>

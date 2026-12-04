@@ -1,0 +1,19 @@
+/* MD3 primary tabs（primary-navigation-tab token）：高 48、标签 title-small、
+   选中 primary＋3px 指示条（上方圆角 3）、未选中 on-surface-variant；下方 divider */
+.tabs { display: flex; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.tab {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.tab-label { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; white-space: nowrap; }
+.tab-on { color: var(--md-sys-color-primary); }
+.tab-indicator { position: absolute; left: 50%; bottom: 0; width: 48px; height: 3px; margin-left: -24px; border-radius: 3px 3px 0 0; }
+.tab-on .tab-indicator { background: var(--md-sys-color-primary); }
+.card-item { margin-bottom: 8px; }
+.empty { padding: 24px 0; text-align: center; }
+.try { margin-top: 12px; }

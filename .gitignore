@@ -1,0 +1,23 @@
+# 依賴（Widget 裡執行 npm install 就會回來）
+node_modules/
+miniprogram_npm/
+
+# 微信開發者工具的本機設定（每台電腦不同）
+Widget/project.private.config.json
+
+# 霞鶩文楷 GB 字體原檔（2 × 25 MB）：只有重做子集（npm run gen:fonts）才需要，
+# 從 https://github.com/lxgw/LxgwWenkaiGB/releases/tag/v1.530 下載 Regular、Medium 放回 Widget/fonts/src/
+Widget/fonts/src/*.ttf
+
+# 本機工作素材與個人筆記（參考截圖、下載的字體、草稿）：不公開
+Widget/ProbScreenshots/
+CLAUDE.md
+
+# 第三方文件：版權屬原作者，只在本機參考（docs/06 有寫出處）
+docs/志祺七七頻道素材引用規範.pdf
+
+# Windows 與本機工具
+desktop.ini
+Thumbs.db
+*.lnk
+.claude/settings.local.json

@@ -1,0 +1,11 @@
+<block wx:if="{{show}}">
+  <view class="scrim" catchtap="onCancel" catchtouchmove="noop"></view>
+  <view class="dialog" aria-role="dialog" catchtouchmove="noop">
+    <view class="t-headline-small headline">{{title}}</view>
+    <view wx:if="{{content}}" class="t-body-medium supporting">{{content}}</view>
+    <view class="actions">
+      <button class="btn btn-text" hover-class="pressed" bindtap="onCancel">{{cancelText}}</button>
+      <button class="btn btn-text" hover-class="pressed" bindtap="onConfirm">{{confirmText}}</button>
+    </view>
+  </view>
+</block>

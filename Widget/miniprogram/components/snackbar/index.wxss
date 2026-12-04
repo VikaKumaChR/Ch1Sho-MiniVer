@@ -1,0 +1,24 @@
+/* MD3 snackbar（snackbar token v0_192）：inverse-surface、圆角 4、单行高 48、文字 body-medium inverse-on-surface、elevation 3 */
+.snackbar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 10004;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 14px 16px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+  animation: snack-in var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+.snackbar.above-nav { bottom: calc(96px + env(safe-area-inset-bottom)); }
+.snackbar { padding-right: 8px; }
+/* 操作：文字按钮，inverse-primary、label-large、触控高 48 */
+.snack-action { display: flex; align-items: center; flex: none; min-height: 48px; margin: -14px 0 -14px 8px; padding: 0 12px; border-radius: 24px; color: var(--md-sys-color-inverse-primary); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
+.snack-action-pressed { background: rgba(255, 255, 255, 0.12); }
+@keyframes snack-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }

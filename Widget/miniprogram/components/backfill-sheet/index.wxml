@@ -1,0 +1,20 @@
+<block wx:if="{{show}}">
+  <view class="scrim" catchtap="onCancel" catchtouchmove="noop"></view>
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="t-title-large">补记：{{label}}</view>
+    <view class="gap-8"></view>
+    <view class="t-body-large">刷过了只是忘了记，没关系。这次会标注为“补记”。</view>
+    <view class="gap-8"></view>
+    <view class="cb-row" bindtap="toggle" aria-role="checkbox" aria-checked="{{ok}}">
+      <view class="md-cb {{ok ? 'md-cb-on md-cb-anim' : ''}}"><view class="md-cb-outline"></view><view class="md-cb-bg"></view><view class="md-cb-icon"><view class="md-cb-mark md-cb-short"></view><view class="md-cb-mark md-cb-long"></view></view></view>
+      <text class="t-body-large">这次刷满两分钟了</text>
+    </view>
+    <view class="gap-16"></view>
+    <button class="btn btn-filled block {{left > 0 || !ok ? 'btn-off' : ''}}" hover-class="{{left > 0 || !ok ? 'none' : 'pressed'}}" bindtap="onConfirm">
+      <text class="lbl">{{left > 0 ? '确定（' + left + '）' : '确定'}}</text>
+    </button>
+    <view class="gap-8"></view>
+    <button class="btn btn-text block" hover-class="pressed" bindtap="onCancel">取消</button>
+  </view>
+</block>

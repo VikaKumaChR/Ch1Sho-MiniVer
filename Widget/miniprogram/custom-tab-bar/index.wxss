@@ -1,0 +1,80 @@
+/* MD3 navigation bar（navigation-bar token v0_192）：
+   container 80、surface-container；active indicator 64×32 全圆角 secondary-container；
+   图示 24，全部是 Material Symbols Rounded（active on-secondary-container、inactive on-surface-variant）：
+   选中用填色版、没选中用描边版（m3.material.io/components/navigation-bar/guidelines「Icons」）；
+   牙齿的填色表示今天的进度，所以选中时改用 semibold（同一页：没有填色版时「apply semibold weight」）。
+   标签 label-medium（12/16、500；目前所在页 on-surface）。 */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  box-sizing: border-box;
+  height: calc(80px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--md-sys-color-surface-container);
+  font-family: "TK WenKai", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+.dest {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 32px;
+}
+.pill .ms, .pill .tooth { position: relative; }
+.dest-on .pill { color: var(--md-sys-color-on-secondary-container); }
+/* 指示条：corner-full（32px 高的一半；这里吃不到 page 上的 token 变量）。选中时「从图示中心展开、只沿一个轴」
+   （navigation-bar guidelines「Selection」）。时长与曲线：M3 Expressive fast spatial 弹簧在 Web 上的对应曲线
+   （m3.material.io/styles/motion/overview/specs「Web: Convert springs to curves」：0.42, 1.67, 0.21, 0.90，350ms）。
+   每次切到这一页都重播一次（bump-0／bump-1 交替，见 utils/ui.js syncTabBar）。 */
+.indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--md-sys-color-secondary-container);
+  transform: scaleX(0);
+}
+.dest-on .indicator { transform: scaleX(1); }
+.dest-on.bump-0 .indicator { animation: tk-ind-a 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9) both; }
+.dest-on.bump-1 .indicator { animation: tk-ind-b 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9) both; }
+@keyframes tk-ind-a { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tk-ind-b { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* 牙齿：描边层＋由下往上的填色层（高度见 styles/symbols.wxss .tooth-fill-0～3）；进度变化用 expressive default spatial（500ms） */
+.tooth { width: 24px; height: 24px; }
+.tooth .ms { position: absolute; left: 0; bottom: 0; }
+.tooth-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  transition: height 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dest-on.bump-0 .indicator, .dest-on.bump-1 .indicator { animation: none; }
+  .tooth-fill { transition: none; }
+}
+.label {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+/* MD3 目前所在页标签是 700（prominent），霞鹜文楷 GB 只用到 Medium，用最粗的 500 */
+.dest-on .label { color: var(--md-sys-color-on-surface); font-weight: 500; }

@@ -1,0 +1,6 @@
+.planet { position: relative; width: 100%; }
+.planet-canvas { display: block; width: 100%; }
+.rm-probe { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; animation-name: tk-motion-ok; }
+@media (prefers-reduced-motion: reduce) {
+  .rm-probe { animation-name: tk-motion-reduce; }
+}

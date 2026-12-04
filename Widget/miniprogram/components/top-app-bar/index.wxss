@@ -1,0 +1,27 @@
+/* MD3 small top app bar：container 64、surface、标题 title-large on-surface；前置图示 on-surface（top-app-bar-small token） */
+.tab-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: 0 -16px;
+  background: var(--md-sys-color-surface);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 64px;
+  padding-left: 16px;
+}
+.bar.with-back { padding-left: 4px; }
+.back { color: var(--md-sys-color-on-surface); }
+.title {
+  flex: 1;
+  min-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--md-sys-color-on-surface);
+}
+.with-back .title { margin-left: 4px; }

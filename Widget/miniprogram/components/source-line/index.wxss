@@ -1,0 +1,12 @@
+.src-line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding-right: 4px;
+}
+.src-line .ms { width: 18px; height: 18px; margin-left: 2px; }
+.src-line-pressed { opacity: 0.6; }
+.src-group { padding: 12px 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.src-item { margin-top: 6px; }
+.copy { margin: 8px 0 0 -12px; }

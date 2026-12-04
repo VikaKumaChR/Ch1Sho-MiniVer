@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "我的",
+  "usingComponents": {
+    "top-app-bar": "/components/top-app-bar/index",
+    "tk-dialog": "/components/dialog/index",
+    "tk-snackbar": "/components/snackbar/index"
+  }
+}

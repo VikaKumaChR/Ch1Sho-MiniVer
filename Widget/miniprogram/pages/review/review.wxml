@@ -1,0 +1,42 @@
+<view class="tk-root has-water {{themeClass}}">
+  <!-- 一周的进度只在背景的水波（这一页静止） -->
+  <water-bg level="{{weekLevel}}" full="{{weekFull}}" animated="{{false}}" />
+  <view class="tk-layer">
+  <top-app-bar title="4 周回顾" back="{{true}}" />
+  <view class="t-body-medium c-variant">从 {{startText}} 开始，今天是第 {{s.dayNo}} 天</view>
+  <view class="gap-16"></view>
+
+  <view class="card card-filled">
+    <view class="t-body-medium">记的是：刷完最后一次牙后，只喝白开水，直到睡着。</view>
+    <view class="t-body-small c-variant">每晚自己记录；只存在这台手机上。</view>
+  </view>
+  <view class="gap-12"></view>
+
+  <view class="card card-outlined">
+    <view class="t-title-medium">第 1 周（第 1–7 晚）</view>
+    <view class="gap-4"></view>
+    <view class="t-display-small c-primary">{{s.w1.yes}}<text class="t-title-medium c-variant"> / 7 晚</text></view>
+    <view class="t-body-small c-variant">已经过去 {{s.w1.nightsPassed}} 晚，其中未记录 {{s.w1.unrecorded}} 晚</view>
+  </view>
+  <view class="gap-12"></view>
+
+  <view class="card card-outlined">
+    <view class="t-title-medium">第 4 周（第 22–28 晚）</view>
+    <view class="gap-4"></view>
+    <block wx:if="{{s.w4.nightsPassed > 0}}">
+      <view class="t-display-small c-primary">{{s.w4.yes}}<text class="t-title-medium c-variant"> / 7 晚</text></view>
+      <view class="t-body-small c-variant">已经过去 {{s.w4.nightsPassed}} 晚，其中未记录 {{s.w4.unrecorded}} 晚</view>
+    </block>
+    <view wx:else class="t-body-medium c-variant">从 {{w4Start}} 那晚开始算</view>
+  </view>
+  <view class="gap-12"></view>
+
+  <view wx:if="{{s.finished}}" class="card card-primary">
+    <view wx:if="{{s.success}}" class="t-body-large">第 4 周做到 {{s.w4.yes}} 晚，比第 1 周多 {{s.diff}} 晚。达到目标。</view>
+    <view wx:elif="{{s.maintain}}" class="t-body-large">第 1 周就做到 {{s.w1.yes}} 晚，第 4 周还有 {{s.w4.yes}} 晚，算“维持”。</view>
+    <view wx:else class="t-body-large">第 4 周做到 {{s.w4.yes}} 晚，和第 1 周相差 {{s.diff}} 晚。</view>
+    <view class="t-body-small">目标：第 4 周至少 5 晚，且比第 1 周多 2 晚以上。</view>
+  </view>
+  <view wx:else class="t-body-small c-variant">目标：第 4 周至少 5 晚，且比第 1 周多 2 晚以上。第 28 晚过完后显示结果。</view>
+  </view>
+</view>

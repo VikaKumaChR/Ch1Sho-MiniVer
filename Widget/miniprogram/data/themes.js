@@ -1,0 +1,78 @@
+// 由 tools/gen-themes.mjs 生成，勿手改。
+module.exports = {
+  "s0": {
+    "name": "土壤棕（0 轮）",
+    "seed": "#8B5A2B",
+    "primary": "#87521b",
+    "onPrimary": "#ffffff",
+    "primaryContainer": "#ffdcc1",
+    "onPrimaryContainer": "#6b3b03",
+    "secondaryContainer": "#ffdcc1",
+    "onSecondaryContainer": "#5a422d",
+    "surface": "#fff8f5",
+    "onSurface": "#221a14",
+    "onSurfaceVariant": "#51443a",
+    "surfaceContainer": "#fbebe1",
+    "outlineVariant": "#d6c3b6"
+  },
+  "s1": {
+    "name": "麦秆金（1 轮，提案）",
+    "seed": "#8C6A27",
+    "primary": "#7b580c",
+    "onPrimary": "#ffffff",
+    "primaryContainer": "#ffdea8",
+    "onPrimaryContainer": "#5e4200",
+    "secondaryContainer": "#f7dfbb",
+    "onSecondaryContainer": "#54452a",
+    "surface": "#fff8f3",
+    "onSurface": "#201b13",
+    "onSurfaceVariant": "#4e4639",
+    "surfaceContainer": "#f7ecdf",
+    "outlineVariant": "#d1c5b4"
+  },
+  "s2": {
+    "name": "新芽黄绿（2 轮）",
+    "seed": "#807A35",
+    "primary": "#666014",
+    "onPrimary": "#ffffff",
+    "primaryContainer": "#eee58c",
+    "onPrimaryContainer": "#4d4800",
+    "secondaryContainer": "#e9e4be",
+    "onSecondaryContainer": "#4a482c",
+    "surface": "#fef9eb",
+    "onSurface": "#1d1c14",
+    "onSurfaceVariant": "#49473a",
+    "surfaceContainer": "#f2eee0",
+    "outlineVariant": "#cbc7b5"
+  },
+  "s3": {
+    "name": "温暖绿（3 轮）",
+    "seed": "#5B8C32",
+    "primary": "#48672e",
+    "onPrimary": "#ffffff",
+    "primaryContainer": "#c9eea7",
+    "onPrimaryContainer": "#314e19",
+    "secondaryContainer": "#dae7c9",
+    "onSecondaryContainer": "#3f4a34",
+    "surface": "#f9faef",
+    "onSurface": "#1a1d16",
+    "onSurfaceVariant": "#44483e",
+    "surfaceContainer": "#edefe4",
+    "outlineVariant": "#c4c8ba"
+  },
+  "s4": {
+    "name": "薄荷绿（3 轮且熬夜）",
+    "seed": "#3EB489",
+    "primary": "#1e6b4f",
+    "onPrimary": "#ffffff",
+    "primaryContainer": "#a7f2cf",
+    "onPrimaryContainer": "#005139",
+    "secondaryContainer": "#cfe9da",
+    "onSecondaryContainer": "#354b41",
+    "surface": "#f5fbf5",
+    "onSurface": "#171d1a",
+    "onSurfaceVariant": "#404944",
+    "surfaceContainer": "#eaefea",
+    "outlineVariant": "#bfc9c2"
+  }
+};

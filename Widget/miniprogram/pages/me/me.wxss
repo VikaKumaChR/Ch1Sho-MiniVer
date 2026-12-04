@@ -1,0 +1,8 @@
+.head { margin-top: 4px; }
+.section { margin: 8px 0 20px; padding: 4px 16px 16px; }
+/* 只放列表的卡片：列表项自己有 16px 内距；第一项上方、最后一项下方各 8px（MD3 list） */
+.section.list-card { padding: 8px 0; overflow: hidden; }
+.item { min-height: 56px; position: relative; }
+.divider.inset { margin: 0 16px; }
+.sub-actions { margin-top: 12px; }
+.sub-actions button.btn { margin-right: 8px; }

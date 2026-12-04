@@ -1,0 +1,45 @@
+<view class="tk-root has-water {{themeClass}}">
+  <!-- 一周的进度只在背景的水波（这一页静止） -->
+  <water-bg level="{{weekLevel}}" full="{{weekFull}}" animated="{{false}}" />
+  <view class="tk-layer">
+  <top-app-bar title="卡册" back="{{true}}">
+    <view slot="below" class="tabs">
+      <view wx:for="{{tabs}}" wx:key="key" class="tab {{active === item.key ? 'tab-on' : ''}}" data-key="{{item.key}}" bindtap="onTab" aria-role="tab">
+        <text class="tab-label">{{item.label}}</text>
+        <view class="tab-indicator"></view>
+      </view>
+    </view>
+  </top-app-bar>
+  <view class="gap-12"></view>
+
+  <view wx:for="{{list}}" wx:key="id" class="card card-outlined card-item" data-id="{{item.id}}" bindtap="open" hover-class="pressed">
+    <view class="t-title-medium">{{item.title}}</view>
+    <view class="gap-4"></view>
+    <view class="t-body-medium c-variant">{{item.question}}</view>
+  </view>
+  <view wx:if="{{!list.length}}" class="t-body-medium c-variant empty">这里还空着</view>
+
+  </view>
+
+  <block wx:if="{{detail}}">
+    <view class="scrim" bindtap="close"></view>
+    <view class="sheet">
+      <view class="sheet-handle"></view>
+      <text class="t-label-large c-primary">你知道吗 · {{detail.catLabel}}</text>
+      <view class="gap-8"></view>
+      <view class="t-title-large">{{detail.title}}</view>
+      <view class="gap-8"></view>
+      <view class="t-body-medium c-variant">{{detail.question}}</view>
+      <view class="gap-12"></view>
+      <view class="t-body-large">{{detail.answer}}</view>
+      <source-line id="src" ids="{{detail.sources}}" />
+      <view class="try">
+        <text class="t-label-large c-primary">今天可以试试</text>
+        <view class="t-body-medium">{{detail.tip}}</view>
+      </view>
+      <view wx:if="{{detail.extra}}" class="try t-body-small c-variant">{{detail.extra}}</view>
+      <view class="gap-16"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" bindtap="close">关闭</button>
+    </view>
+  </block>
+</view>

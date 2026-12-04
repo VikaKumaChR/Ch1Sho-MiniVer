@@ -1,0 +1,20 @@
+{
+  "name": "toothkeeper",
+  "private": true,
+  "version": "0.3.0",
+  "description": "齿守 Phase 01：微信小程序",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "gen:themes": "node --import ./tools/esm-ext-register.mjs tools/gen-themes.mjs",
+    "gen:icons": "python -I tools/gen-icons.py",
+    "gen:symbols": "python -I tools/gen-symbols.py",
+    "gen:fonts": "python -I tools/gen-fonts.py",
+    "e2e": "node tools/e2e.js",
+    "gen:backdrop": "python -I tools/gen-backdrop.py"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "0.4.0",
+    "miniprogram-automator": "0.13.0",
+    "perfect-freehand": "^1.2.3"
+  }
+}

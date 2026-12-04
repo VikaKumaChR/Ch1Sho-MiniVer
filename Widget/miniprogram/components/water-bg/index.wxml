@@ -1,0 +1,7 @@
+<!-- 背景的水波（docs/09）：一周进度唯一的呈现。air＝surface，水位从导航栏上缘往上升；全满时铺满整个背景 -->
+<view class="water-bg {{animated ? 'water-anim' : ''}} {{full ? 'water-full' : ''}}" aria-hidden="true">
+  <view wx:if="{{level > 0}}" class="water-body" style="height: calc(var(--tk-water-base, 0px) + (100vh - var(--tk-water-base, 0px) - 6px) * {{level}});">
+    <view class="crest crest-back"></view>
+    <view class="crest crest-front"></view>
+  </view>
+</view>

@@ -1,0 +1,222 @@
+<view wx:if="{{ready}}" class="tk-root oobe {{themeClass}}">
+  <top-app-bar title="" back="{{mode === 'adjust'}}" />
+  <view wx:if="{{node !== 'N0'}}" class="progress top-progress">
+    <view class="progress-bar" style="width: {{progress}}%"></view>
+  </view>
+
+  <!-- 类别图示（第六轮，照 SampleLayout01）：放大、半透明，铺在右下角当底图（超出屏幕边缘）；在所有内容后面、不接收点击。
+       放在页面这一层，换题时图示不跟着滑走；图示换了才淡入一次 -->
+  <view wx:if="{{catIcon}}" class="cat cat-k{{catKey}}" aria-hidden="true"><view class="cat-shape shape-cookie4"></view><view class="ms ms-{{catIcon}} cat-icon"></view></view>
+
+  <!-- N0 开场：两个版本随机出现（data/opening.js，第七轮）——A 是金句＋打招呼，B 是尼安德特人的历史案例；
+       标题、正文、插图都跟着抽到的版本。还是灰色阶段，按钮用 filled（第六轮 Q19） -->
+  <view wx:if="{{node === 'N0'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view wx:if="{{opening.icon}}" class="hero" aria-hidden="true">
+      <view class="hero-shape shape-cookie4"></view>
+      <view class="ms ms-{{opening.icon}} hero-icon"></view>
+    </view>
+    <!-- B 版：第一轮的线稿（你要的「最早期的那个图示」） -->
+    <image wx:else class="hook-art" src="{{opening.art}}" mode="aspectFit" aria-hidden="true"></image>
+    <view class="gap-24"></view>
+    <view class="t-display-small"><text wx:for="{{opening.lines}}" wx:key="index" class="title-line">{{item}}</text></view>
+    <view class="gap-16"></view>
+    <view class="t-body-large">{{opening.body}}</view>
+    <view class="actions">
+      <button class="btn btn-filled btn-m block" hover-class="pressed" bindtap="onStart">开始</button>
+    </view>
+  </view>
+
+  <!-- N1 知识确认 -->
+  <view wx:if="{{node === 'N1'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-32"></view>
+    <view class="t-headline-small">你知道怎么刷牙、怎么护牙吗？</view>
+    <view class="actions">
+      <button class="btn btn-filled btn-m block" hover-class="pressed" bindtap="onKnow">知道</button>
+      <view class="gap-12"></view>
+      <button class="btn btn-filled btn-m block" hover-class="pressed" bindtap="onUnsure">不太清楚</button>
+    </view>
+  </view>
+
+  <!-- N1K 三个要点 -->
+  <view wx:if="{{node === 'N1K'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-32"></view>
+    <view class="t-headline-small">没关系，先记住这 3 件事</view>
+    <view class="gap-16"></view>
+    <view class="card card-outlined point"><text class="point-no c-primary">1</text><text class="t-body-large">每天用含氟牙膏刷两次，每次至少两分钟</text></view>
+    <view class="card card-outlined point"><text class="point-no c-primary">2</text><text class="t-body-large">晚上睡前那次更重要，刷完就不再吃东西</text></view>
+    <view class="card card-outlined point"><text class="point-no c-primary">3</text><text class="t-body-large">每天用牙线或牙间隙刷清洁牙缝</text></view>
+    <view class="actions">
+      <button class="btn btn-filled btn-m block" hover-class="pressed" bindtap="onKeyOk">记住了</button>
+    </view>
+  </view>
+
+  <!-- N2 用途与同意 -->
+  <view wx:if="{{node === 'N2'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-32"></view>
+    <view class="t-headline-small">想多了解你一点</view>
+    <view class="gap-12"></view>
+    <view class="t-body-large">接下来有几个关于饮食、刷牙和作息的问题，还会问你的年龄段，用来给你更合适的建议。</view>
+    <view class="gap-16"></view>
+    <view class="card card-filled">
+      <view class="t-body-medium bullet">答案和之后记下的甜饮、甜食，只存在这台手机的微信里，不会上传</view>
+      <view class="t-body-medium bullet">随时可以在“我的”里删除</view>
+      <view class="t-body-medium bullet">每一题都可以选“不想回答”</view>
+    </view>
+    <view class="gap-8"></view>
+    <view class="cb-row age" bindtap="toggleAge" aria-role="checkbox" aria-checked="{{age14}}">
+      <view class="md-cb {{age14 ? 'md-cb-on md-cb-anim' : ''}}"><view class="md-cb-outline"></view><view class="md-cb-bg"></view><view class="md-cb-icon"><view class="md-cb-mark md-cb-short"></view><view class="md-cb-mark md-cb-long"></view></view></view>
+      <text class="t-body-large">我已年满 14 岁</text>
+    </view>
+    <view class="actions">
+      <button class="btn btn-filled btn-m block {{age14 ? '' : 'btn-off'}}" hover-class="{{age14 ? 'pressed' : 'none'}}" bindtap="onAgree"><text class="lbl">好的，开始</text></button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" bindtap="onDecline">不想回答这些问题</button>
+    </view>
+  </view>
+
+  <!-- N3 护牙小测（第五轮）：一题一页；答案用 MD3 单选清单（radio），「不想回答」是最后一个选项；题目后面不加说明。
+       类别只用右下角的图示表示，不再写文字类别 -->
+  <view wx:if="{{node === 'N3'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-8"></view>
+    <view class="t-headline-small">{{question.text}}</view>
+    <view class="gap-16"></view>
+    <block wx:if="{{isTimes}}">
+      <picker mode="time" value="{{wake}}" data-k="wake" bindchange="onTime" disabled="{{selected === -2}}">
+        <view class="field row-between {{selected === -2 ? 'field-off' : ''}}"><text class="t-body-large">起床</text><text class="t-title-medium c-primary">{{wake}}</text></view>
+      </picker>
+      <picker mode="time" value="{{bed}}" data-k="bed" bindchange="onTime" disabled="{{selected === -2}}">
+        <view class="field row-between {{selected === -2 ? 'field-off' : ''}}"><text class="t-body-large">入睡</text><text class="t-title-medium c-primary">{{bed}}</text></view>
+      </picker>
+      <view class="seg-list" aria-role="radiogroup">
+        <view class="seg-item one-line {{selected === -2 ? 'seg-on' : ''}}" hover-class="seg-pressed" data-i="{{selected === -2 ? -1 : -2}}" bindtap="onPick" aria-role="radio" aria-checked="{{selected === -2}}">
+          <view class="md-radio seg-lead {{selected === -2 ? 'md-radio-on' : ''}}"><view class="md-radio-dot"></view></view>
+          <text class="t-body-large seg-text">不想回答</text>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="seg-list" aria-role="radiogroup">
+      <view wx:for="{{question.options}}" wx:key="index" class="seg-item one-line {{selected === index ? 'seg-on' : ''}}" hover-class="seg-pressed" data-i="{{index}}" bindtap="onPick" aria-role="radio" aria-checked="{{selected === index}}">
+        <view class="md-radio seg-lead {{selected === index ? 'md-radio-on' : ''}}"><view class="md-radio-dot"></view></view>
+        <text class="t-body-large seg-text">{{item.label}}</text>
+      </view>
+      <view class="seg-item one-line {{selected === -2 ? 'seg-on' : ''}}" hover-class="seg-pressed" data-i="-2" bindtap="onPick" aria-role="radio" aria-checked="{{selected === -2}}">
+        <view class="md-radio seg-lead {{selected === -2 ? 'md-radio-on' : ''}}"><view class="md-radio-dot"></view></view>
+        <text class="t-body-large seg-text">不想回答</text>
+      </view>
+    </view>
+    <view class="actions">
+      <!-- 第七轮：选了答案才出现（不先放一个停用的按钮盖住图示） -->
+      <button wx:if="{{isTimes || selected !== -1}}" class="btn {{themeClass === 'tk-oobe-gray' ? 'btn-filled' : 'btn-tonal'}} btn-m block next-in" hover-class="pressed" bindtap="onNextQuestion"><text class="lbl">下一步</text></button>
+    </view>
+  </view>
+
+  <!-- N4R 结果（第五轮）：先肯定，再给一个小步骤。等级只用颜色和右下角图示表达，不写等级文字或分数；
+       「这是提示，不是诊断」只在这里说一次 -->
+  <view wx:if="{{node === 'N4R'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-16"></view>
+    <view class="t-headline-small">你的护牙习惯</view>
+    <view class="gap-16"></view>
+    <block wx:if="{{result}}">
+      <view wx:if="{{result.goods.length}}" class="card card-filled">
+        <view class="t-title-medium">你已经做得不错的</view>
+        <view class="gap-8"></view>
+        <view wx:for="{{result.goods}}" wx:key="*this" class="t-body-medium bullet">{{item}}</view>
+      </view>
+      <view class="gap-12"></view>
+      <view class="card card-primary">
+        <view class="t-title-medium">最值得先做的一件事</view>
+        <view class="gap-8"></view>
+        <view class="t-body-large">{{result.step}}</view>
+      </view>
+      <view wx:if="{{showAll}}" class="reveal">
+        <view class="gap-12"></view>
+        <view wx:for="{{allTips}}" wx:key="id" class="card card-outlined tip-card">
+          <view class="t-body-medium">{{item.tip}}</view>
+        </view>
+      </view>
+    </block>
+    <view class="gap-16"></view>
+    <view class="t-body-small c-variant">这是根据习惯的提示，不是诊断。口腔疾病早期大多没有明显症状，建议每年至少做 1～2 次口腔检查。</view>
+    <view class="actions">
+      <button class="btn btn-tonal btn-m block" hover-class="pressed" bindtap="onResultOk">好，就从这件事开始</button>
+      <view class="gap-8"></view>
+      <button wx:if="{{allTips.length}}" class="btn btn-text block" hover-class="pressed" bindtap="toggleAll">{{showAll ? '收起' : '看看其他建议'}}</button>
+    </view>
+  </view>
+
+  <!-- N5 核心价值（第五轮草稿，待定稿）：齿守会怎么陪你；旧口号「牙齿虽坚固…」「少花看牙钱」和这一轮的定位相反、也没有出处，先拿掉 -->
+  <view wx:if="{{node === 'N5'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-24"></view>
+    <view class="t-headline-small">齿守会这样陪你</view>
+    <view class="gap-24"></view>
+    <view class="value row"><text class="value-no">1</text><text class="t-body-large">每天陪你刷满两分钟</text></view>
+    <view class="value row"><text class="value-no">2</text><text class="t-body-large">睡前帮你守住“刷完只喝白开水”</text></view>
+    <view class="value row"><text class="value-no">3</text><text class="t-body-large">随手记下今天的甜饮和甜食</text></view>
+    <view class="value row"><text class="value-no">4</text><text class="t-body-large">刷牙时，揭晓一段有出处的“你知道吗”</text></view>
+    <view class="actions">
+      <button class="btn btn-tonal btn-m block" hover-class="pressed" bindtap="onValueNext">继续</button>
+    </view>
+  </view>
+
+  <!-- N6 刷牙时间／熬夜 -->
+  <view wx:if="{{node === 'N6'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-32"></view>
+    <block wx:if="{{period === 'late'}}">
+      <view class="t-headline-small">这么晚还没睡呀，辛苦了</view>
+      <view class="gap-12"></view>
+      <view class="t-body-large">睡前一起刷个牙？刷完只喝白开水，就可以安心睡了。</view>
+    </block>
+    <block wx:else>
+      <view class="t-headline-small">现在正好是刷牙时间</view>
+      <view class="gap-12"></view>
+      <view class="t-body-large">要不要现在一起刷？两分钟就好。</view>
+    </block>
+    <view class="actions">
+      <button class="btn btn-filled btn-m block" hover-class="pressed" bindtap="onBrushNow">现在一起刷</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" bindtap="onSetReminderInstead">先设提醒</button>
+    </view>
+  </view>
+
+  <!-- N7 设定提醒时间 -->
+  <view wx:if="{{node === 'N7'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-32"></view>
+    <view class="t-headline-small">什么时候提醒你刷牙？</view>
+    <view class="gap-8"></view>
+    <view class="t-body-large c-variant">{{period === 'other' ? '现在还不是刷牙时间。' : ''}}你通常几点刷牙？</view>
+    <view class="gap-16"></view>
+    <picker mode="time" value="{{times.morning}}" data-k="morning" bindchange="onReminderTime">
+      <view class="field row-between"><text class="t-body-large">早上</text><text class="t-title-medium c-primary">{{times.morning}}</text></view>
+    </picker>
+    <picker mode="time" value="{{times.night}}" data-k="night" bindchange="onReminderTime">
+      <view class="field row-between"><text class="t-body-large">晚上</text><text class="t-title-medium c-primary">{{times.night}}</text></view>
+    </picker>
+    <view class="t-body-small c-variant">到点微信会发一条服务通知，点开就能直接开始。</view>
+    <view class="actions">
+      <button class="btn btn-filled btn-m block" hover-class="pressed" bindtap="onRemindOnce">到点用微信提醒我</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" bindtap="onNoReminder">不用提醒，我自己来</button>
+    </view>
+  </view>
+
+  <!-- N9 要我作为你的齿守吗？ -->
+  <view wx:if="{{node === 'N9'}}" class="screen step-in-{{stepKey}} {{leaving ? 'step-out' : ''}}">
+    <view class="gap-32"></view>
+    <view class="t-headline-small">要我作为你的齿守，每天提醒你吗？</view>
+    <view class="gap-12"></view>
+    <view class="t-body-large">每天到点，微信会发一条服务通知，点开直接开始刷牙。每次刷完点一下“明天这个时间提醒我”就能续上。</view>
+    <view class="gap-16"></view>
+    <view class="card card-filled">
+      <view class="t-body-medium">勾选“总是保持以上选择”，以后点一下就好，不会再弹窗。</view>
+      <view class="gap-8"></view>
+      <view class="t-body-small c-variant">为了按时提醒，齿守会把提醒时间存在云端；打卡记录和问卷答案不上传。</view>
+    </view>
+    <view class="actions">
+      <button class="btn btn-filled btn-m block" hover-class="pressed" bindtap="onDailyYes">好，每天提醒我</button>
+      <view class="gap-8"></view>
+      <button class="btn btn-text block" hover-class="pressed" bindtap="onDailyNo">暂时不用</button>
+    </view>
+  </view>
+
+  <tk-snackbar id="snack" />
+</view>

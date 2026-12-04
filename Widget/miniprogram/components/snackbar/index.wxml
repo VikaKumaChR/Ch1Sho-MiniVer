@@ -1,0 +1,5 @@
+<view wx:if="{{visible}}" class="snackbar {{nav ? 'above-nav' : ''}}" aria-role="alert">
+  <text class="t-body-medium grow">{{text}}</text>
+  <!-- MD3 snackbar 的操作：文字按钮、inverse-primary（第五轮：饮食记录的「撤销」） -->
+  <view wx:if="{{action}}" class="snack-action" hover-class="snack-action-pressed" bindtap="onAction" aria-role="button">{{action}}</view>
+</view>

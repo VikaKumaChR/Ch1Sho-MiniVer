@@ -1,0 +1,49 @@
+/* 背景水波（第四轮 docs/09；第三轮首页顶部的水波搬到这里，一周进度只呈现一次）
+   颜色：主题色票里低调的两层 surface（MCU SchemeTonalSpot）——前层水 surface-container-high、后层波 surface-container-highest；
+   五个主题下，on-surface／on-surface-variant／primary 文字在水上的最低对比 13.18／7.21／4.97（≥ 4.5:1）。
+   水面：振幅 3、波长 40（40×8 的波峰遮罩，曲线在上面 6px）；前层每秒移动一个波长、后层 0.6 倍、错开半个波长（建议值，
+   沿用 M3 线性波浪进度的 token，和第三轮一样）。只有 .water-anim 的页面会动，动画只用 transform（交给合成器）。 */
+.water-bg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: var(--md-sys-color-surface);
+  pointer-events: none;
+  transition: background-color var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized);
+}
+.water-full { background-color: var(--md-sys-color-surface-container-high); }
+.water-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--md-sys-color-surface-container-high);
+  /* 水位变化：M3 Expressive slow spatial（Web 曲线 0.39, 1.29, 0.35, 0.98，650ms；m3.material.io/styles/motion/overview/specs） */
+  transition: height 650ms cubic-bezier(0.39, 1.29, 0.35, 0.98), background-color var(--md-sys-motion-duration-long2) var(--md-sys-motion-easing-emphasized);
+}
+.crest {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 2px);
+  height: 8px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 8%22%3E%3Cpath d=%22M0%203%20L2%202.07%20L4%201.24%20L6%200.57%20L8%200.15%20L10%200%20L12%200.15%20L14%200.57%20L16%201.24%20L18%202.07%20L20%203%20L22%203.93%20L24%204.76%20L26%205.43%20L28%205.85%20L30%206%20L32%205.85%20L34%205.43%20L36%204.76%20L38%203.93%20L40%203%20L40%208%20L0%208Z%22/%3E%3C/svg%3E");
+  -webkit-mask-size: 40px 8px;
+  -webkit-mask-repeat: repeat-x;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 8%22%3E%3Cpath d=%22M0%203%20L2%202.07%20L4%201.24%20L6%200.57%20L8%200.15%20L10%200%20L12%200.15%20L14%200.57%20L16%201.24%20L18%202.07%20L20%203%20L22%203.93%20L24%204.76%20L26%205.43%20L28%205.85%20L30%206%20L32%205.85%20L34%205.43%20L36%204.76%20L38%203.93%20L40%203%20L40%208%20L0%208Z%22/%3E%3C/svg%3E");
+  mask-size: 40px 8px;
+  mask-repeat: repeat-x;
+}
+.crest-back { left: -60px; background-color: var(--md-sys-color-surface-container-highest); }
+.crest-front { left: -40px; background-color: var(--md-sys-color-surface-container-high); }
+.water-anim .crest { will-change: transform; }
+.water-anim .crest-back { animation: tk-wave 1667ms linear infinite; }
+.water-anim .crest-front { animation: tk-wave 1000ms linear infinite; }
+@keyframes tk-wave { from { transform: translateX(0); } to { transform: translateX(40px); } }
+@media (prefers-reduced-motion: reduce) {
+  .water-anim .crest-back, .water-anim .crest-front { animation: none; }
+  .water-body { transition: none; }
+}

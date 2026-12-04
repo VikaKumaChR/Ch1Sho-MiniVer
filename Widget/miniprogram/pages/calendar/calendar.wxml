@@ -1,0 +1,55 @@
+<view class="tk-root has-nav has-water {{themeClass}}">
+  <!-- 一周的进度只在背景的水波（这一页静止） -->
+  <water-bg level="{{weekLevel}}" full="{{weekFull}}" animated="{{false}}" />
+  <view class="tk-layer tk-in-{{enterKey}}">
+  <top-app-bar title="日历" />
+  <!-- 月份切换：MD3 图示按钮 -->
+  <view class="month row-between">
+    <text class="t-title-medium month-label">{{title}}</text>
+    <view class="row">
+      <view class="icon-btn" hover-class="icon-btn-pressed" bindtap="prev" aria-role="button" aria-label="上个月"><view class="ms ms-chevron_left"></view></view>
+      <view class="icon-btn" hover-class="icon-btn-pressed" bindtap="next" aria-role="button" aria-label="下个月"><view class="ms ms-chevron_right"></view></view>
+    </view>
+  </view>
+  <view class="grid">
+    <view wx:for="{{weekdays}}" wx:key="*this" class="cell head t-body-large">{{item}}</view>
+    <view wx:for="{{cells}}" wx:key="key" class="cell" data-key="{{item.key}}" bindtap="openDay">
+      <!-- MD3 date 40×40 圆形：那天结束时的状态色实心填满（颜色只当暗示）；今天只把字换成 primary -->
+      <view wx:if="{{!item.blank}}" class="date {{item.state > 0 ? 'date-fill tk-day-s' + item.state : ''}} {{item.today && !item.state ? 'date-today' : ''}} {{item.off ? 'date-off' : ''}}">
+        <text class="t-body-large">{{item.d}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 牙齿星球（第六轮）：日历下面的空白；详情面板打开时拿掉（开发者工具会把 canvas 画在最上层，也顺便省电） -->
+  <tooth-planet id="tooth-planet" wx:if="{{planetH && !sheet}}" height="{{planetH}}" color="{{planetColor}}" />
+
+  </view>
+
+  <block wx:if="{{sheet}}">
+    <view class="scrim" bindtap="closeSheet"></view>
+    <view class="sheet">
+      <view class="sheet-handle"></view>
+      <text class="t-title-large">{{sheet.title}}</text>
+      <view class="gap-12"></view>
+      <view wx:for="{{sheet.rows}}" wx:key="t" class="row line">
+        <view class="ms {{item.done ? 'ms-check_circle-fill c-primary' : 'ms-circle c-variant'}} mark"></view>
+        <text class="t-body-large grow">{{item.t}}</text>
+        <text wx:if="{{item.note}}" class="t-body-medium c-variant">{{item.note}}</text>
+      </view>
+      <view class="gap-12"></view>
+      <view class="t-title-small c-variant">刷完最后一次牙后只喝白开水<text wx:if="{{!sheet.canEdit}}">：{{sheet.night}}</text></view>
+      <view wx:if="{{sheet.canEdit}}" class="chips edit">
+        <view wx:for="{{nightOptions}}" wx:key="v" class="chip {{sheet.intake === item.v ? 'chip-on' : ''}}" data-v="{{item.v}}" bindtap="setNight">
+          <view wx:if="{{sheet.intake === item.v}}" class="ms ms-check"></view>{{item.t}}
+        </view>
+      </view>
+      <!-- 那天的甜饮和甜食（第六轮）：中性的计数＋一句建议（说原因，不说等级；不用颜色、勾叉） -->
+      <view class="gap-12"></view>
+      <view class="t-title-small c-variant">甜饮和甜食：{{sheet.sugar}}</view>
+      <view wx:if="{{sheet.sugarNote}}" class="t-body-medium diet-note">{{sheet.sugarNote}}</view>
+      <view class="gap-16"></view>
+      <button class="btn btn-tonal block" hover-class="pressed" bindtap="closeSheet">关闭</button>
+    </view>
+  </block>
+</view>

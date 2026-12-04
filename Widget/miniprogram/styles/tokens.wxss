@@ -1,0 +1,60 @@
+/* MD3 静态 token。数值来源：material-web tokens/versions/v0_192（rem × 16 → px，dp → px 1:1）。
+   标「建议值」的不是 MD3 原值。 */
+page {
+  /* 字体：MD3 为 Roboto；这里换成霞鹜文楷 GB 子集「TK WenKai」（utils/font.js 载入），
+     没载入成功时，依序改用系统中文字体（建议值） */
+  --md-ref-typeface-plain: "TK WenKai", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --md-ref-typeface-brand: "TK WenKai", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* 动效（旧的 easing＋duration 系统，MD3 仍用在转场）：m3.material.io/styles/motion/easing-and-duration/tokens-specs。
+     emphasized 在 CSS 没有对应曲线，官方写「Use standard as a fallback」 */
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short3: 150ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium1: 250ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  /* M3 Expressive 元件动效用弹簧（motion physics）；Web 上用官方对照的曲线＋时长：
+     m3.material.io/styles/motion/overview/specs「Web: Convert springs to curves」 */
+  --tk-spring-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);       /* 350ms */
+  --tk-spring-default-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);      /* 500ms */
+  --tk-spring-slow-spatial: cubic-bezier(0.39, 1.29, 0.35, 0.98);      /* 650ms */
+  --tk-spring-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1);         /* 150ms */
+  --tk-spring-default-effects: cubic-bezier(0.34, 0.8, 0.34, 1);       /* 200ms */
+
+  --md-sys-state-pressed-state-layer-opacity: 0.12;
+
+  /* 阴影：照 material-web elevation 的 key＋ambient 阴影（建议值） */
+  --md-sys-elevation-level1: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level2: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level3: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* 字级（size / line-height / weight）。中文正文字距 0，body-medium 行高 22px、body-small 行高 18px 为建议值 */
+.t-display-large { font-size: 57px; line-height: 64px; font-weight: 400; letter-spacing: -0.25px; }
+.t-display-small { font-size: 36px; line-height: 44px; font-weight: 400; }
+.t-headline-medium { font-size: 28px; line-height: 36px; font-weight: 400; }
+.t-headline-small { font-size: 24px; line-height: 32px; font-weight: 400; }
+.t-title-large { font-size: 22px; line-height: 28px; font-weight: 400; }
+.t-title-medium { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0.15px; }
+.t-title-small { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
+.t-label-large { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
+.t-label-medium { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+.t-label-small { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+.t-body-large { font-size: 16px; line-height: 24px; font-weight: 400; }
+.t-body-medium { font-size: 14px; line-height: 22px; font-weight: 400; }
+.t-body-small { font-size: 12px; line-height: 18px; font-weight: 400; }
