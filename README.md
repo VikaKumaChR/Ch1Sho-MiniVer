@@ -1,3 +1,4 @@
+<p align="center"><img src="docs/ChiSho-Icon-Default-rounded-1024.png" width="96" alt="ChiSho-Icon"></p>
 
 </p>
 <h1 align="center">
