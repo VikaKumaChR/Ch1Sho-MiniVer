@@ -103,15 +103,6 @@
 
 每一条规则的来龙去脉都记在每一轮的文档里（[docs/06](docs/06-phase01-wechat-miniprogram-spec.md)～[docs/12](docs/12-phase01-r7-opening-ab-sketch.md)）。
 
-## 🧑‍💻 开发
-
-| 路径 | 内容 |
-| --- | --- |
-| [Widget/](Widget/) | 微信小程序（Phase 01）：`miniprogram/` 源代码、`cloudfunctions/` 提醒云函数、`tests/` 单元测试、`tools/` 生成与自动化脚本 |
-| [WebPreview/](WebPreview/) | 浏览器预览版：在手机框里运行小程序源代码；`dist/齿守预览.html` 是可以直接分享的单文件版 |
-| [docs/](docs/) | 规格和每一轮的修改记录（06～12）、自动化截图（`screens/`）；01～05 是早期的概念验证资料（当时以台湾为预设市场，Phase 01 起以 06 为准） |
-| [prototype/](prototype/) | 早期的网页原型（台湾版概念验证）：界面、规则引擎和测试 |
-
 <details>
 <summary><strong>常用命令</strong></summary>
 <br/>
